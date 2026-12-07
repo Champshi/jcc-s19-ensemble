@@ -1,6 +1,8 @@
 import { byId, EXAMPLE, heroes, traits, SONA, SMEECH } from "./data.mjs";
 import { pinyin, groups } from "./search-data.mjs";
+import { equipment } from "./combat-data.mjs";
 import { solve, finish } from "./solver.mjs";
+import { analyzeLineup } from "./analysis.mjs";
 
 const $ = id => document.getElementById(id);
 const MAX = Math.max(...groups.map(group => group.length));
@@ -28,6 +30,7 @@ const lookup = heroes.map(hero => ({
 }));
 const byName = value => lookup.find(entry => entry.terms.includes(normalized(value)))?.hero;
 const title = { open: "合奏过渡", unlock: "解锁史密奇", end: "琴女大成" };
+const gearByName = new Map(equipment.map(item => [item.name, item]));
 
 let picked = [];
 let fee = 0;
@@ -352,6 +355,87 @@ function stat(stage, board) {
   return "双 7 费";
 }
 
+function gearIcon(item) {
+  const icon = el("span", "gear-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.style.setProperty("--item-x", item.index % 5 * 25 + "%");
+  icon.style.setProperty("--item-y", Math.floor(item.index / 5) * 25 + "%");
+  return icon;
+}
+
+function scoreTile(label, score, evidence, type) {
+  const tile = el("div", "combat-score " + type);
+  const top = el("div", "combat-score-top");
+  const number = el("span", "combat-number");
+  number.append(el("strong", "", score), el("small", "", " / 10"));
+  top.append(el("span", "", label), number);
+  const bar = el("div", "combat-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const fill = el("span");
+  fill.style.width = Number(score) * 10 + "%";
+  bar.append(fill);
+  tile.append(top, bar, el("p", "", evidence));
+  return tile;
+}
+
+function gearStep(step, first = false) {
+  const item = gearByName.get(step.item);
+  const row = el(first ? "div" : "li", "gear-step" + (first ? " first" : ""));
+  const text = el("div");
+  const label = first ? "优先做" : step.label;
+  const carrier = step.hero ? display(byId.get(step.hero)) : "待补主坦";
+  const head = el("p", "gear-step-title");
+  head.append(el("span", "", label), el("strong", "", item.name), el("span", "gear-carrier", "给" + carrier));
+  text.append(head, el("p", "gear-recipe", item.recipe.join(" ＋ ")), el("p", "gear-reason", step.reason));
+  row.append(gearIcon(item), text);
+  return row;
+}
+
+function gearSet(set) {
+  const card = el("div", "gear-set");
+  const head = el("h5", "", set.label + " · " + (set.hero ? display(byId.get(set.hero)) : "待补坦克"));
+  const list = el("ul", "gear-item-list");
+  for (const name of set.items) {
+    const item = gearByName.get(name);
+    const row = el("li");
+    const copy = el("span");
+    copy.append(el("strong", "", item.name), el("small", "", item.recipe.join(" ＋ ")));
+    row.append(gearIcon(item), copy);
+    list.append(row);
+  }
+  card.append(head, list);
+  if (set.alternatives.length) card.append(el("p", "gear-alternatives", "可替换 · " + set.alternatives.join("、")));
+  card.append(el("p", "gear-detail", set.detail));
+  return card;
+}
+
+function combatPanel(stage, board) {
+  const report = analyzeLineup(stage, board);
+  const panel = el("section", "combat-panel");
+  const heading = el("div", "combat-heading");
+  heading.append(el("h4", "", "阵容分析"), el("span", "", "同阶段估算"));
+  const scores = el("div", "combat-scores");
+  scores.append(scoreTile("前排坦度", report.front, report.frontEvidence, "front"),
+    scoreTile("后排输出", report.back, report.backEvidence, "back"));
+  const advice = el("div", "combat-advice");
+  advice.append(el("strong", "", "整体建议"), ...report.suggestions.map(line => el("p", "", line)));
+  panel.append(heading, scores, advice);
+  if (report.orders.length) panel.append(gearStep(report.orders[0], true));
+  const details = el("details", "gear-details");
+  details.append(el("summary", "", "查看合成顺序和完整出装"));
+  if (report.orders.length > 1) {
+    const order = el("ol", "gear-order");
+    order.start = 2;
+    order.append(...report.orders.slice(1).map(step => gearStep(step)));
+    details.append(order);
+  }
+  const sets = el("div", "gear-sets");
+  sets.append(...report.gear.map(set => gearSet(set)));
+  details.append(sets);
+  panel.append(details);
+  return panel;
+}
+
 function lineup(stage, board, previous = []) {
   const block = el("div", "lineup");
   const meta = el("div", "board-meta");
@@ -414,7 +498,7 @@ function lineup(stage, board, previous = []) {
     copyFallback.select();
   }));
   aux.append(el("span", "", board.unique.length ? "专属 · " + board.unique.join("、") : ""), copy);
-  block.append(meta, cards, traitsList, traitInfo, notes, aux, copyFallback);
+  block.append(meta, cards, traitsList, traitInfo, notes, combatPanel(stage, board), aux, copyFallback);
   return block;
 }
 
