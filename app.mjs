@@ -273,9 +273,7 @@ function optionsFromInputs() {
   const stars = Object.fromEntries(split($("stars").value).map(token => {
     const match = token.normalize("NFKC").match(/^(.+?)[=:]?([1-4])星?$/);
     const hero = match && byName(match[1]);
-    const hasKda = hero && (hero.traits.includes("K/DA") || (hero.id === SONA && guest === "K/DA")
-      || (hero.id === emblemHolder && emblem === "K/DA"));
-    if (!hasKda) throw Error("K/DA 星级请用「蕾欧娜2」这类格式。");
+    if (!hero) throw Error("弈子星级请用「蕾欧娜2、娑娜2」这类格式。");
     return [hero.id, Number(match[2])];
   }));
   return {
@@ -338,13 +336,15 @@ function unitCard(id, board, previous) {
   unit.dataset.collab = ensemble;
   const art = el("div", "unit-art");
   art.append(portrait(hero), el("span", "coin", hero.cost));
+  const stars = board.stars?.[id] ?? 1;
+  if (stars > 1) art.append(el("span", "unit-stars", stars + "★"));
   if (ensemble) art.append(el("span", "marker", "合奏"));
   else if (previous.length && !previous.includes(id)) art.append(el("span", "marker add", "补"));
   const identity = el("span", "unit-name", display(hero));
   const detail = [...hero.traits];
   if (id === SONA && board.guests) detail.push(board.guests + "客串");
   if (resultOptions.emblemHolder === id) detail.push(resultOptions.emblem + "纹章");
-  unit.title = [hero.name, ...detail].join(" · ");
+  unit.title = [hero.name, stars + "星", ...detail].join(" · ");
   unit.append(art, identity);
   return unit;
 }
@@ -404,7 +404,8 @@ function gearSet(set) {
     list.append(row);
   }
   card.append(head, list);
-  if (set.alternatives.length) card.append(el("p", "gear-alternatives", "可替换 · " + set.alternatives.join("、")));
+  const alternatives = set.alternatives.filter(item => !set.items.includes(item));
+  if (alternatives.length) card.append(el("p", "gear-alternatives", "可替换 · " + alternatives.join("、")));
   card.append(el("p", "gear-detail", set.detail));
   return card;
 }
@@ -413,13 +414,20 @@ function combatPanel(stage, board) {
   const report = analyzeLineup(stage, board);
   const panel = el("section", "combat-panel");
   const heading = el("div", "combat-heading");
-  heading.append(el("h4", "", "阵容分析"), el("span", "", "同阶段估算"));
+  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? "5 费全二星 · " + report.fiveStarCount + " 张" : "同阶段估算"));
+  const overall = el("div", "combat-overall");
+  const total = el("div");
+  total.append(el("strong", "", report.overall), el("small", "", " / 100"));
+  const overallCopy = el("div");
+  overallCopy.append(el("strong", "", stage === "end" ? "大成综合分" : "综合分"),
+    el("p", "", "羁绊增益 +" + report.traitsDelta + " · 功能覆盖 +" + report.utility));
+  overall.append(total, overallCopy);
   const scores = el("div", "combat-scores");
   scores.append(scoreTile("前排坦度", report.front, report.frontEvidence, "front"),
     scoreTile("后排输出", report.back, report.backEvidence, "back"));
   const advice = el("div", "combat-advice");
   advice.append(el("strong", "", "整体建议"), ...report.suggestions.map(line => el("p", "", line)));
-  panel.append(heading, scores, advice);
+  panel.append(heading, overall, scores, advice, utilityCoverage(report));
   if (report.orders.length) panel.append(gearStep(report.orders[0], true));
   const details = el("details", "gear-details");
   details.append(el("summary", "", "查看合成顺序和完整出装"));
@@ -432,8 +440,59 @@ function combatPanel(stage, board) {
   const sets = el("div", "gear-sets");
   sets.append(...report.gear.map(set => gearSet(set)));
   details.append(sets);
-  panel.append(details);
+  panel.append(details, unitRatingDetails(report.reference));
   return panel;
+}
+
+function utilityCoverage(report) {
+  const group = el("div", "utility-section");
+  const head = el("div", "utility-head");
+  head.append(el("h5", "", "功能覆盖"), el("span", "", "物理约 " + report.physicalShare + "% · 法系约 " + (100 - report.physicalShare) + "%"));
+  const list = el("ul", "utility-list");
+  for (const id of ["armor","magic","reduce","wound"]) {
+    const value = report.coverage.find(row => row.id === id);
+    const item = el("li", "utility-item");
+    const text = el("div");
+    const source = value.source?.label ?? (value.source ? display(value.source) + "自带" : "");
+    const badge = value.equip ? "建议合成" : source ? "阵容自带" : value.desired ? "待补" : "低优先";
+    const label = el("div", "utility-label");
+    label.append(el("strong", "", value.label), el("span", "", badge));
+    text.append(label);
+    if (value.equip) {
+      const info = el("p", "", value.equip.item + " · " + display(byId.get(value.equip.hero)));
+      item.append(gearIcon(gearByName.get(value.equip.item)));
+      text.append(info);
+      if (source) text.append(el("p", "", "已有 " + source));
+    } else {
+      text.append(el("p", "", source || (value.desired ? "暂无合适携带位" : "对应输出占比较低")));
+    }
+    item.append(text);
+    list.append(item);
+  }
+  group.append(head, list);
+  return group;
+}
+
+function unitRatingDetails(units) {
+  const details = el("details", "gear-details rating-details");
+  details.append(el("summary", "", "查看核心弈子同费名次"));
+  const list = el("ul", "unit-rating-list");
+  for (const unit of units) {
+    const row = el("li");
+    const star = unit.stars - 1;
+    const hp = unit.hp[Math.min(star, unit.hp.length - 1)];
+    const ad = unit.ad[Math.min(star, unit.ad.length - 1)];
+    const stats = unit.tank ? hp + " 生命 · " + unit.armor + " 护甲 / " + unit.resist + " 魔抗"
+      : unit.physical ? ad + " 攻击 · " + unit.speed.toFixed(2) + " 攻速"
+        : "法力 " + unit.startMana + "/" + unit.maxMana + " · " + unit.speed.toFixed(2) + " 攻速";
+    row.append(el("strong", "", display(unit) + " · " + unit.cost + "费 " + unit.stars + "★"),
+      el("span", "", stats),
+      el("span", "", (unit.tank ? "同费坦克" : "同费输出") + " · 属性 " + unit.statsRank + "/" + unit.size
+        + " · 模拟 " + unit.skillRank + "/" + unit.size));
+    list.append(row);
+  }
+  details.append(list, el("p", "gear-detail", "名次按同费用同职责比较，属性栏显示当前推演星级的数据。模拟参照统一使用二星裸装。"));
+  return details;
 }
 
 function lineup(stage, board, previous = []) {
@@ -484,7 +543,7 @@ function lineup(stage, board, previous = []) {
   }
   const aux = el("div", "board-footer");
   const text = title[stage] + "｜" + board.population + "人口 · " + board.active + "羁绊\n"
-    + board.ids.map(id => byId.get(id).name).join("、") + "\n"
+    + board.ids.map(id => byId.get(id).name + (board.stars[id] > 1 ? board.stars[id] + "★" : "")).join("、") + "\n"
     + board.enabled.map(trait => trait.count + trait.name).join(" · ");
   const copyFallback = el("textarea", "copy-fallback");
   copyFallback.rows = 3;
@@ -519,7 +578,8 @@ function alternatives(parent, stage, candidateList, previous = []) {
   for (let index = 1; index < candidateList.length; index++) {
     const board = candidateList[index];
     const alternative = el("details", "alternative");
-    const summary = el("summary", "", "备选 " + index + " · " + board.active + " 羁绊 · " + board.cost + " 金");
+    const summary = el("summary", "", "备选 " + index + " · " + board.overall.toFixed(1) + " 分 · "
+      + board.active + " 羁绊 · " + board.cost + " 金");
     alternative.append(summary, lineup(stage, board, previous));
     parent.append(alternative);
   }
@@ -563,7 +623,8 @@ function renderPlan() {
     switcher.id = "unlock-options";
     result.unlock.forEach((board,index) => {
       const name = index === 0 ? "推荐" : "备选 " + index;
-      const choice = btn("variant", name + " · " + board.cost + " 金", () => chooseUnlock(index));
+      const choice = btn("variant", name + " · " + board.overall.toFixed(1) + " 分", () => chooseUnlock(index));
+      choice.title = board.cost + " 金 · " + board.active + " 个非单人羁绊";
       choice.setAttribute("aria-pressed", String(routeChoice === index));
       switcher.append(choice);
     });

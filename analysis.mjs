@@ -1,62 +1,8 @@
 import { byId, SONA, SMEECH } from "./data.mjs";
-import { combatProfiles } from "./combat-data.mjs";
+import { evaluateCombat } from "./combat-model.mjs";
 
-// Phase targets calibrate the two scores against boards of a similar cap.
-const phaseTargets = {
-  open: { front: 5.5, back: 5.3 },
-  unlock: { front: 6.6, back: 6.3 },
-  end: { front: 8.6, back: 8.5 },
-};
-const combatValue = { 1: 1.8, 2: 2.4, 3: 3.0, 4: 3.8, 5: 4.6, 7: 5.8 };
-const supportUnits = new Set(["迦娜", "璐璐"]);
-const tankPriority = { 蕾欧娜: .38, 蒙多医生: .32, 盖伦: .28, 加里奥: .2, 斯维因: .15 };
-const carryPriority = { 娑娜: 1.4, 泽丽: .42, 阿狸: .27, 梅尔: .31, 吉格斯: .24, 德莱文: .2 };
 const magicAttackers = new Set(["吉格斯", "巴德", "凯尔", "崔斯特"]);
 const physicalCasters = new Set(["德莱文", "赛娜", "韦鲁斯", "伊泽瑞尔"]);
-const offensiveTraits = [
-  "花式射手", "编舞师", "非主流", "音乐制作人", "安可", "舞者", "法师", "主唱", "迅击鼓手", "天才",
-  "海之歌", "离子火花", "五杀乐队", "摇滚恶魔", "真实伤害", "K/DA", "古典乐",
-];
-
-function fightersOnBoard(board) {
-  return board.ids.map(id => {
-    const hero = byId.get(id);
-    const [role, range] = combatProfiles.get(id);
-    return { ...hero, role, range, support: supportUnits.has(hero.name), physical: role.startsWith("物理") };
-  });
-}
-
-function rankCombat(board) {
-  const members = fightersOnBoard(board);
-  const active = new Map(board.enabled.map(trait => [trait.name, trait]));
-  const has = (hero, name) => active.get(name)?.units.includes(hero.id);
-  const jazzTier = Math.min(active.get("爵士乐")?.count ?? 0, 4);
-  const teamDefense = (active.has("护卫") ? .34 : 0) + (active.has("R&B") ? .22 : 0) + jazzTier * .12;
-  const tanks = members.filter(hero => hero.tank).map(hero => ({
-    ...hero,
-    value: combatValue[hero.cost] + (tankPriority[hero.name] ?? 0) + (has(hero, "主宰") ? .4 : 0)
-      + (has(hero, "K/DA") && active.get("K/DA")?.count >= 5 ? .18 : 0),
-  })).sort((a, b) => b.value - a.value);
-  const carries = members.filter(hero => !hero.tank).map(hero => ({
-    ...hero,
-    value: (combatValue[hero.cost] + (carryPriority[hero.name] ?? 0)
-      + Math.min(offensiveTraits.filter(name => has(hero, name)).length, 4) * .21
-      + (has(hero, "合奏") ? (board.collab >= 5 ? .51 : .28) : 0)) * (hero.support ? .47 : 1),
-  })).sort((a, b) => b.value - a.value);
-  const ranged = carries.filter(hero => hero.range >= 3);
-  const melee = carries.filter(hero => hero.range < 3);
-  const backups = members.filter(hero => !hero.tank && hero.role.includes("战士") && hero.range <= 2).length;
-
-  const defense = tanks.reduce((value, tank, index) => value + tank.value * ([1, .64, .37, .13][index] ?? 0), 0)
-    + (tanks.length ? teamDefense : 0) + Math.min(backups, 2) * .32;
-  const offense = (ranged[0]?.value ?? 0) + (ranged[1]?.value ?? 0) * .34 + (ranged[2]?.value ?? 0) * .13
-    + (ranged.length ? jazzTier * .13 : 0);
-  return { tanks, ranged, melee, defense, offense, active };
-}
-
-function scoreAgainstTarget(value, target) {
-  return Math.min(10, Math.max(0, value / target * 7)).toFixed(1);
-}
 
 function carryGear(carry) {
   if (carry.id === SONA) return {
@@ -88,18 +34,6 @@ function carryGear(carry) {
   };
 }
 
-function tankGear(stage, tank) {
-  return {
-    label: "主坦",
-    hero: tank?.id,
-    items: stage === "open"
-      ? ["日炎斗篷", "石像鬼石板甲", "狂徒铠甲"]
-      : ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"],
-    alternatives: ["坚定之心", "巨龙之爪", "棘刺背心"],
-    detail: tank ? "主坦负责承伤。法系多换龙牙，普攻或暴击多换反甲。" : "当前阵容优先补一名坦克，再让升到二星的前排拿肉装。",
-  };
-}
-
 function stageAdvice(stage, board, front, back, tank, carry) {
   const limits = [];
   if (stage === "unlock" && board.active < 9) limits.push("先补齐 " + (9 - board.active) + " 个非单人羁绊，再用本盘解锁史密奇。");
@@ -124,67 +58,156 @@ function stageAdvice(stage, board, front, back, tank, carry) {
   return [...limits, direction[stage]].slice(0, 3);
 }
 
-export function analyzeLineup(stage, board) {
-  const { tanks, ranged, melee, defense, offense, active } = rankCombat(board);
-  const { front: targetFront, back: targetBack } = phaseTargets[stage];
-  const front = scoreAgainstTarget(defense, targetFront);
-  const back = scoreAgainstTarget(offense, targetBack);
+const equipmentEffects = {
+  armor: ["薄暮法袍", "最后的轻语"],
+  magic: ["离子火花", "虚空之杖"],
+  reduce: ["坚定之心", "振奋盔甲"],
+  wound: ["日炎斗篷", "莫雷洛秘典", "红霸符"],
+};
+
+function gearPlan(stage, board, model) {
+  const { lead, native, physicalShare, tanks, ranged, melee } = model;
   const tank = tanks[0];
-  const carry = ranged[0]?.support && melee[0] ? melee[0] : ranged[0] ?? melee[0];
-  const supportTank = tanks[1];
-  const frontGear = tankGear(stage, tank);
-  const mainGear = carry && { label: stage === "end" ? "主 C" : "打工输出", hero: carry.id, ...carryGear(carry) };
-  const secondary = board.ids.includes(SMEECH) && carry?.id !== SMEECH
-    ? { label: "副输出", hero: SMEECH, ...carryGear(byId.get(SMEECH)) }
-    : null;
-  const extraRear = ranged.find(hero => hero.id !== carry?.id && !hero.support);
-  const utility = supportTank
-    ? {
-        label: "补减抗", hero: supportTank.id,
-        items: [carry?.physical ? "薄暮法袍" : "离子火花"],
-        alternatives: [carry?.physical ? "最后的轻语" : "虚空之杖"],
-        detail: "副坦补减抗。替代装备可交给同伤害类型的后排。",
+  const tankItems = stage === "open" && !native.wound
+    ? ["日炎斗篷", "石像鬼石板甲"] : ["石像鬼石板甲", "狂徒铠甲"];
+  if ((native.reduce?.strength ?? 0) < .9) tankItems.push("振奋盔甲");
+  else if (tankItems[0] === "日炎斗篷") tankItems.push("狂徒铠甲");
+  else tankItems.push(tank?.armor >= tank?.resist ? "巨龙之爪" : "棘刺背心");
+  const tankGear = {
+    label: "主坦", hero: tank?.id, items: tankItems,
+    alternatives: ["坚定之心", "巨龙之爪", "棘刺背心"].filter(name => !tankItems.includes(name)),
+    detail: tank ? "石像鬼负责顶集火，生命值装撑住开场。法系多换龙牙，普攻或暴击多换反甲。"
+      : "先补能升二星的坦克，再考虑将肉装交给这名前排。",
+  };
+  const mainGear = lead && { label: stage === "end" ? "主 C" : "打工输出", hero: lead.id, ...carryGear(lead) };
+  const secondary = board.ids.includes(SMEECH) && lead?.id !== SMEECH
+    ? { label: "副输出", hero: SMEECH, ...carryGear(byId.get(SMEECH)) } : null;
+  const gear = [mainGear, tankGear, secondary].filter(Boolean);
+  const already = (effect) => {
+    for (const set of gear) {
+      if (!set.hero) continue;
+      const item = set.items.find(name => equipmentEffects[effect].includes(name));
+      if (item) return { item, hero: set.hero };
+    }
+    return null;
+  };
+  const allocated = new Set();
+  const sideFront = [...tanks.slice(1), ...melee.filter(hero => hero.role.includes("战士") && hero.id !== lead?.id)];
+  const sideRear = ranged.filter(hero => hero.id !== lead?.id && !hero.support);
+
+  function assignEffect(effect, candidates) {
+    const existing = already(effect);
+    if (existing) return existing;
+    const assign = (hero, item, replace) => {
+      let set = gear.find(value => value.hero === hero.id);
+      if (!set) {
+        set = { label: "功能位", hero: hero.id, items: [], alternatives: [], detail: "同类减抗或重伤留一个稳定来源，空出的格子再给续航或输出。" };
+        gear.push(set);
       }
-    : stage !== "open" && extraRear && {
-        label: "补减疗", hero: extraRear.id,
-        items: [extraRear.physical ? "红霸符" : "莫雷洛秘典"],
-        alternatives: [],
-        detail: "由副输出挂重伤。已经有日炎等减疗时可把散件留作其他用途。",
-      };
-  const gear = [mainGear, frontGear, secondary, utility].filter(Boolean);
+      if (set.items.length < 3) set.items.push(item);
+      else if (replace && !allocated.has(set.items.at(-1))) set.items[set.items.length - 1] = item;
+      else return null;
+      allocated.add(item);
+      return { item, hero: hero.id };
+    };
+    for (const [pool, item] of candidates) {
+      const slotsUsed = hero => gear.find(set => set.hero === hero.id)?.items.length ?? 0;
+      for (const hero of [...pool].sort((a,b) => slotsUsed(a) - slotsUsed(b))) {
+        const match = assign(hero, item, false);
+        if (match) return match;
+      }
+    }
+    const substitute = candidates.flatMap(([pool, item]) => pool.map(hero => [hero, item]));
+    for (const [hero, item] of substitute) {
+      if (hero.id === tank?.id && effect !== "reduce" && already("reduce")?.hero === tank.id) continue;
+      const match = assign(hero, item, true);
+      if (match) return match;
+    }
+    return null;
+  }
+
+  function coverageRow(id, label, desired, candidates, value) {
+    const source = native[id];
+    const intrinsic = source?.strength ?? (source ? .97 : 0);
+    const equip = desired && intrinsic < .9 ? assignEffect(id, candidates) : null;
+    const covered = equip ? Math.max(intrinsic, id === "reduce" ? .94 : .83) : intrinsic;
+    return { id, label, intrinsic, source, equip, desired, covered, value };
+  }
+
+  const physNeeded = physicalShare >= .12;
+  const magicNeeded = physicalShare <= .88;
+  const damageModes = [
+    ["armor", "护甲击碎", physNeeded,
+      [[sideFront, "薄暮法袍"], [sideRear.filter(hero => hero.physical), "最后的轻语"],
+        [lead?.physical ? [lead] : [], "最后的轻语"], [tank ? [tank] : [], "薄暮法袍"]],
+      physNeeded ? .15 + .28 * physicalShare : 0],
+    ["magic", "魔抗击碎", magicNeeded,
+      [[sideFront, "离子火花"], [sideRear.filter(hero => !hero.physical), "虚空之杖"],
+        [lead && !lead.physical ? [lead] : [], "虚空之杖"], [tank ? [tank] : [], "离子火花"]],
+      magicNeeded ? .15 + .28 * (1 - physicalShare) : 0],
+  ].sort((a,b)=>b[4]-a[4]);
+  const reduction = coverageRow("reduce", "前排减伤", true, [[tank ? [tank] : [], "振奋盔甲"]], .28);
+  const debuffs = damageModes.map(([id, label, desired, candidates, value]) => coverageRow(id, label, desired, candidates, value));
+  const wounds = coverageRow("wound", "重伤", true,
+    [[sideFront, "日炎斗篷"], [sideRear.filter(hero => !hero.physical), "莫雷洛秘典"],
+      [sideRear.filter(hero => hero.physical), "红霸符"], [tank ? [tank] : [], "日炎斗篷"]], .14);
+  const coverage = [...debuffs, reduction, wounds];
   if (stage === "end") {
     const spare = [...ranged, ...melee, ...tanks].find(hero =>
       hero.cost >= 4 && !gear.some(set => set.hero === hero.id));
     if (spare) gear.push({
-      label: "剩余拳套", hero: spare.id, items: ["窃贼手套"], alternatives: [],
-      detail: "核心成装分配好后，可把两只多余拳套交给这个空装备位。手套占满三个装备格。",
+      label: "多余拳套", hero: spare.id, items: ["窃贼手套"], alternatives: [],
+      detail: "核心成装分配好后，可把两只多余拳套交给这个弈子。手套占满三个装备格。",
     });
   }
-  const earlyBurn = frontGear.items[0] === "日炎斗篷";
   const frontStep = {
-    item: frontGear.items[0], hero: tank?.id, label: "承伤",
-    reason: earlyBurn ? "过渡先补前排与减疗。" : "交给站前排的主坦，抗住集火。",
+    item: tankGear.items[0], hero: tank?.id, label: "先补前排",
+    reason: tankGear.items[0] === "日炎斗篷" ? "过渡先补承伤和重伤。" : "主坦优先承受第一波集火。",
   };
-  const mainStep = mainGear && {
-    item: mainGear.items[0], hero: carry.id, label: stage === "end" ? "琴女启动" : "输出启动",
-    reason: carry.id === SONA ? "两滴眼泪先合蓝霸符。只有眼泪和斗篷时可先做头盔。"
-      : carry.range < 3 ? "近战打工先补吸血，留出持续输出时间。"
-      : "先保当前输出，前排能站住时优先做。",
+  const leadStep = lead && {
+    item: mainGear.items[0], hero: lead.id, label: stage === "end" ? "琴女启动" : "提升打工输出",
+    reason: lead.id === SONA ? "两滴眼泪合蓝霸符。眼泪和斗篷可先做适应性头盔。"
+      : lead.range < 3 ? "近战先补续航，留出持续输出时间。" : "前排能站住时先给后排装。",
   };
-  const frontFirst = !mainStep || Number(front) < 5.8 || stage !== "end" && Number(front) + .55 < Number(back);
-  const orders = (frontFirst ? [frontStep, mainStep] : [mainStep, frontStep]).filter(Boolean);
-  if (utility) orders.push({
-    item: utility.items[0], hero: utility.hero, label: utility.label,
-    reason: "核心装备有了再补功能装，同类效果选一件即可。",
-  });
-  else if (mainGear) orders.push({ item: mainGear.items[2], hero: mainGear.hero, label: "补伤害", reason: "前排与启动装齐了再补第三件输出装。" });
+  const frontFirst = !leadStep || model.front < 5.8 || stage !== "end" && model.front + .55 < model.back;
+  const orders = (frontFirst ? [frontStep, leadStep] : [leadStep, frontStep]).filter(Boolean);
+  for (const value of [...coverage].sort((a,b) => b.value - a.value)) {
+    if (!value.equip || orders.some(order => order.item === value.equip.item && order.hero === value.equip.hero)) continue;
+    orders.push({
+      ...value.equip, label: value.label,
+      reason: value.id === "reduce" ? "给主坦补独立减伤，降低持续承伤压力。"
+        : value.id === "wound" ? "补一处稳定减疗，同类装备选一件。"
+          : "将减抗与当前输出类型搭配，同类效果选一件。",
+    });
+  }
+  return { gear, orders, coverage };
+}
+
+export function evaluateLineup(stage, board) {
+  const model = evaluateCombat(stage, board);
+  const plan = gearPlan(stage, board, model);
+  const totalWeight = plan.coverage.reduce((sum, value) => sum + value.value, 0);
+  const utility = 14 * plan.coverage.reduce((sum, value) => sum + value.value * value.covered, 0) / totalWeight;
+  const overall = Math.min(100, model.basePoints + utility);
+  return { model, ...plan, overall, utility };
+}
+
+export function analyzeLineup(stage, board) {
+  const { model, gear, orders, coverage, overall, utility } = evaluateLineup(stage, board);
+  const { tanks, ranged, melee, lead, front, back, physicalShare, traitsDelta } = model;
+  const active = new Set(board.enabled.map(trait => trait.name));
+  const missing = coverage.filter(value => value.desired && value.covered < .8);
+  const suggestions = stageAdvice(stage, board, front, back, tanks[0], lead);
+  if (missing.length) suggestions.push("功能位还可补 " + missing.map(value => value.label).join("、") + "。");
+  const reference = [...new Set([tanks[0], lead, ranged.find(hero => hero !== lead), melee[0]].filter(Boolean))];
   return {
-    front, back,
+    front: front.toFixed(1), back: back.toFixed(1), overall: overall.toFixed(1), utility: utility.toFixed(1),
+    traitsDelta: traitsDelta.toFixed(1), physicalShare: Math.round(physicalShare * 100),
     frontEvidence: [tanks.length ? tanks.length + " 名坦克" : "缺专职坦克",
       ...["护卫", "主宰", "爵士乐", "R&B"].filter(name => active.has(name)).slice(0, 2)].join(" · "),
     backEvidence: ranged.length ? ranged[0].name + "领衔 · " + ranged.length + " 名后排"
       : melee.length ? "近战输出 · " + melee[0].name : "缺有效输出位",
-    suggestions: stageAdvice(stage, board, Number(front), Number(back), tank, carry),
-    gear, orders,
+    suggestions, gear, orders, coverage, reference,
+    fiveStarCount: board.ids.filter(id=>byId.get(id).cost === 5 && board.stars?.[id] >= 2).length,
   };
 }

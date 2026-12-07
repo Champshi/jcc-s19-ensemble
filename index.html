@@ -202,6 +202,10 @@ select:disabled { opacity: .65; }
 .unit[data-collab=true] .unit-art { border-color: var(--gold); }
 .marker { position: absolute; bottom: 0; right: 0; padding: 1px 3px; border-radius: 4px 0 0 0; background: var(--gold); color: #222114; font-size: .66rem; font-weight: 820; }
 .marker.add { color: #192a1d; background: var(--mint); }
+.unit-stars {
+  position: absolute; top: 2px; right: 2px; padding: 1px 3px; border-radius: 3px;
+  background: #212416ed; color: var(--gold); font: 800 .67rem ui-monospace, monospace;
+}
 .trait-list { display: flex; flex-wrap: wrap; gap: 4px; }
 .trait { display: inline-flex; gap: 4px; align-items: baseline; border-radius: 5px; border: 1px solid #435f4b; background: #23362a; padding: 3px 6px; color: #e0f0e1; font-size: .81rem; }
 .trait b { font: 770 .8rem ui-monospace, monospace; color: var(--mint); }
@@ -215,6 +219,16 @@ select:disabled { opacity: .65; }
 .combat-heading, .combat-score-top { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
 .combat-heading h4, .gear-set h5 { margin: 0; font-size: .93rem; font-weight: 770; }
 .combat-heading > span { color: var(--muted); font-size: .8rem; }
+.combat-overall {
+  display: flex; align-items: center; gap: 10px; margin-top: 7px; padding: 6px 8px;
+  border: 1px solid #6a6546; border-radius: 7px; background: #2c2d21;
+}
+.combat-overall > div:first-child { white-space: nowrap; color: var(--gold); }
+.combat-overall > div:first-child strong { font: 840 1.45rem ui-monospace, monospace; }
+.combat-overall small { color: var(--muted); font-size: .76rem; }
+.combat-overall > div:last-child { line-height: 1.36; }
+.combat-overall > div:last-child strong { font-size: .89rem; }
+.combat-overall p { color: var(--muted); font-size: .78rem; }
 .combat-scores { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-top: 7px; }
 .combat-score { min-width: 0; padding: 7px 8px; border: 1px solid #455d4b; border-radius: 7px; background: #1b2d23; }
 .combat-score.back { border-color: #62583e; background: #2c2d22; --score-color: var(--gold); }
@@ -228,6 +242,23 @@ select:disabled { opacity: .65; }
 .combat-score p { color: var(--muted); font-size: .8rem; margin-top: 5px; line-height: 1.4; }
 .combat-advice { display: grid; gap: 3px; margin-top: 8px; color: var(--muted); font-size: .86rem; line-height: 1.55; }
 .combat-advice strong { color: var(--ink); font-size: .88rem; }
+.utility-section { margin-top: 8px; }
+.utility-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; }
+.utility-head h5 { margin: 0; font-size: .87rem; }
+.utility-head > span { color: var(--muted); font-size: .77rem; }
+.utility-list {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px;
+  margin: 5px 0 0; padding: 0; list-style: none;
+}
+.utility-item {
+  display: flex; gap: 5px; align-items: center; min-width: 0; padding: 5px;
+  border: 1px solid #405647; border-radius: 5px; background: #19281e;
+}
+.utility-item > div { flex: 1; min-width: 0; }
+.utility-item .gear-icon { flex-basis: 22px; width: 22px; }
+.utility-label { display: flex; flex-wrap: wrap; gap: 1px 5px; align-items: baseline; font-size: .82rem; }
+.utility-label span { color: var(--mint); font-size: .72rem; }
+.utility-item p { color: var(--muted); line-height: 1.28; font-size: .76rem; overflow-wrap: anywhere; }
 .gear-step { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
 .gear-step.first { margin-top: 8px; padding: 7px 8px; border: 1px solid #78663c; border-radius: 7px; background: #302e20; }
 .gear-icon {
@@ -256,6 +287,13 @@ select:disabled { opacity: .65; }
 .gear-item-list strong { font-size: .85rem; font-weight: 680; }
 .gear-item-list small, .gear-alternatives, .gear-detail { color: var(--muted); font-size: .78rem; line-height: 1.5; }
 .gear-alternatives { color: var(--mint); margin-bottom: 3px; }
+.rating-details { border-top: 1px solid #3b4c40; margin-top: 3px; }
+.unit-rating-list {
+  display: grid; gap: 4px; padding: 0; margin: 0 0 5px; list-style: none;
+}
+.unit-rating-list li { display: grid; gap: 0 7px; grid-template-columns: minmax(95px,.72fr) minmax(0,1.1fr) minmax(0,1.15fr); padding: 5px 6px; border: 1px solid #3d5142; border-radius: 5px; background: #17241c; }
+.unit-rating-list strong { font-size: .82rem; }
+.unit-rating-list span { color: var(--muted); font-size: .77rem; line-height: 1.4; }
 .board-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 6px; color: var(--muted); font-size: .81rem; }
 .copy-fallback { margin-top: 5px; }
 .alternative { margin-top: 6px; border-top: 1px solid var(--stroke); }
@@ -316,6 +354,8 @@ select:disabled { opacity: .65; }
   }
   .searchbox input, .form-grid input, .paste-panel textarea { font-size: 1rem; }
   .champion-name, .unit-name { font-size: .76rem; }
+  .unit-rating-list li { grid-template-columns: minmax(90px,.75fr) minmax(0,1fr); }
+  .unit-rating-list li span:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 360px) {
   .roster { grid-template-columns: repeat(5,minmax(0,1fr)); }
@@ -389,7 +429,7 @@ select:disabled { opacity: .65; }
               <label>已有纹章<select id="emblem"><option value="">无纹章</option></select></label>
               <label>纹章携带者<select id="emblem-holder" disabled><option value="">选择弈子</option></select></label>
               <label>琴女客串<select id="guest"><option value="">仅基础羁绊</option></select></label>
-              <label>K/DA 星级<input id="stars" placeholder="如 蕾欧娜2"></label>
+              <label>弈子星级<input id="stars" placeholder="如 娑娜2、蕾欧娜2"></label>
               <label class="wide check"><input type="checkbox" id="other">可推荐需额外解锁的弈子</label>
             </div>
           </details>
@@ -422,15 +462,19 @@ select:disabled { opacity: .65; }
       <div class="rules-body">
         <ul>
           <li>合奏达到 3 人开始累计「灵光一闪」。史密奇要求 9 级并激活至少 9 个非单人羁绊。已激活的合奏、心之钢和 R&amp;B 可计入。</li>
-          <li>羁绊旁的数字为本盘贡献数。K/DA 按星级合计，未填写时按 1 星。客串只参与大成计算，局内可选项以实际对局为准。</li>
+          <li>羁绊旁的数字为本盘贡献数。大成默认所有 5 费达到二星，其他弈子默认一星，弈子星级可手动填写。K/DA 按对应阶段的星级合计。客串只参与大成计算。</li>
           <li>纳什男爵占 2 个位置。11 人口需要额外人口来源。金币为购买名单中每张棋子各一次的总价。</li>
-          <li>合奏补全来自 19.1 的公开组合表。九级先看达标与搜牌成本，大成兼顾合奏、爵士、前排及高费核心。有限搜索给出候选，实战质量由你决定。</li>
-          <li>坦度和后排输出评分为同阶段的阵容结构估算，使用角色、费用、射程和激活羁绊。装备优先级按阵容短板建议，实际星级、装备库存、站位和对手会改变优先级。</li>
+          <li>九级解锁优先满足 9 个羁绊门槛和所选合奏目标，再按综合分排序。同分时优先更容易凑齐的方案。搜索覆盖有限宽度的候选阵容。</li>
+          <li>同费坦克或输出分组内，基础属性百分位占 60%，同费二星裸装模拟名次占 40%，之后应用本盘已点亮的羁绊。模拟名次来自参考阵容，实际羁绊以本盘为准。</li>
+          <li>综合分计入前排承伤、远近战输出、控制和功能覆盖。功能栏区分棋子自带效果与推荐装备，推荐装按可分配的装备格估算。星级、站位、实战装备和对手都会影响战斗结果。</li>
         </ul>
         <div class="sources">
           <a href="https://xhslink.cn/o/3Q9NFb5Jzcs" target="_blank" rel="noopener">打谷叮的参考帖</a>
           <a href="https://www.littlebuddybot.com/zh/19.1/collab-groups/" target="_blank" rel="noopener">19.1 合奏组合</a>
           <a href="https://tactics.tools/zh/info/set-update" target="_blank" rel="noopener">弈子图鉴与头像</a>
+          <a href="https://www.littlebuddybot.com/zh/19.1/set/" target="_blank" rel="noopener">19.1 基础属性与羁绊</a>
+          <a href="https://tftraits.com/tanks/" target="_blank" rel="noopener">坦克模拟参照</a>
+          <a href="https://tftraits.com/damage/" target="_blank" rel="noopener">输出模拟参照</a>
           <a href="https://tactics.tools/zh/info/items" target="_blank" rel="noopener">S19 装备与配方</a>
           <a href="https://tactics.tools/zh/units/da_sona19" target="_blank" rel="noopener">琴女出装统计</a>
           <a href="https://jcc.np5.top/tools/s19-smeech" target="_blank" rel="noopener">金铲铲数据校对</a>
@@ -857,246 +901,304 @@ const equipment = [
   ["正义之手","女神之泪","拳套"],
 ].map(([name, ...recipe], index) => ({ name, recipe, index }));
 
-
-const names = Object.keys(traits);
-const traitIndex = new Map(names.map((name, index) => [name, index]));
-const thresholds = names.map(name => traits[name][0]);
-const jazz = traitIndex.get("爵士乐");
-const collab = traitIndex.get("合奏");
-const kda = traitIndex.get("K/DA");
-const spotlight = new Map(Object.entries({
-  加里奥: 1.7, 奎桑提: 1.4, 巴德: 1.3, 蕾欧娜: 2.7, 蒙多医生: 2.7,
-  泽丽: 2.5, 努努和威朗普: 1.8, 盖伦: 1.3, 梅尔: 1.4, 阿狸: 1.2, 洛: 2.8,
-}).map(([name, bonus]) => [idFor(name), bonus]));
-const nativeTraits = heroes.map(hero => hero.traits.filter(name => traitIndex.has(name)));
-const masks = heroes.map((_, index) => 1n << BigInt(index));
-const akali = heroes.filter(hero => hero.name.startsWith("阿卡丽（"));
-const akaliMask = akali.reduce((mask, hero) => mask | masks[hero.index], 0n);
-
-function prepare(options, guest = "") {
-  const selected = new Set(options.selected);
-  const favorite = new Set(options.owned);
-  return heroes.map(hero => {
-    const contributions = new Set(nativeTraits[hero.index]);
-    if (selected.has(hero.id)) contributions.add("合奏");
-    if (hero.id === SONA && guest) contributions.add(guest);
-    if (hero.id === options.emblemHolder && options.emblem) contributions.add(options.emblem);
-    return {
-      ...hero,
-      selected: selected.has(hero.id),
-      owned: favorite.has(hero.id),
-      contributions: [...contributions].map(name => {
-        const index = traitIndex.get(name);
-        return [index, index === kda ? options.stars?.[hero.id] ?? 1 : 1];
-      }),
-    };
-  });
-}
-
-function add(state, hero, ctx) {
-  const counts = state.counts.slice();
-  let active = state.active;
-  let progress = state.progress;
-  for (const [index, amount] of hero.contributions) {
-    const threshold = thresholds[index];
-    const previous = counts[index];
-    counts[index] += amount;
-    if (previous < threshold) {
-      progress += (Math.min(counts[index], threshold) - previous) / threshold;
-      if (counts[index] >= threshold) active++;
-    }
-  }
-  const slots = state.slots + hero.slots;
-  const tanks = state.tanks + Number(hero.tank);
-  const cost = state.cost + hero.cost;
-  const owned = state.owned + Number(hero.owned);
-  const kept = state.kept + Number(ctx.previous.has(hero.id));
-  const special = state.special + (spotlight.get(hero.id) ?? 0);
-  const hard = state.hard + Number(hero.locked && !hero.owned && !ctx.required.has(hero.id));
-  const expensive = state.expensive + Number(hero.cost >= 4 && !hero.owned);
-  const ensemble = counts[collab];
-  const jazzTier = counts[jazz] >= 2 ? Math.min(counts[jazz], 4) : 0;
-  const front = Math.min(tanks, ctx.stage === "open" ? 2 : 3);
-  let score;
-  if (ctx.stage === "open") {
-    score = (ensemble >= 3 ? 27 : ensemble * 6) + (ensemble >= 5 ? 4 : 0)
-      + active * 3.4 + progress * 1.0 + jazzTier * 1.9 + front * 2.3
-      + owned * 1.7 - Math.max(tanks - 3, 0) * 1.5 - cost * .29 - hard * 1.3 - expensive * 1.25;
-  } else if (ctx.stage === "unlock") {
-    score = (active >= 9 ? 40 : 0) + active * (slots === ctx.limit ? .75 : 5)
-      + progress * (slots === ctx.limit ? .25 : 2)
-      + Math.min(ensemble, ctx.goal) * (ctx.goal === 5 ? 4 : 2) + jazzTier * .8 + owned * 1.8
-      + kept * .8 + front * .45 - cost * .37 - hard * 1.8 - expensive * .9;
-  } else {
-    score = active * 2.8 + progress * .6 + jazzTier * 2.5
-      + (ensemble >= 3 ? 5 : ensemble * 1.15) + (ensemble >= 5 ? 2.6 : 0)
-      + special + front * 3.15 + owned * .7 + kept * .45 + cost * .36
-      - Math.max(tanks - 4, 0) * 1.8 - hard * 1.2;
-  }
-  return {
-    counts, active, progress, slots, tanks, cost, owned, kept, special, hard, expensive, score,
-    mask: state.mask | masks[hero.index],
-    indices: [...state.indices, hero.index],
-  };
-}
-
-function selectBoards(ranked, stage, goal, limit) {
-  let eligible = ranked;
-  if (stage === "unlock" && ranked.some(state => state.active >= 9)) {
-    eligible = ranked.filter(state => state.active >= 9);
-  }
-  if (stage === "unlock" && eligible.some(state => state.counts[collab] >= goal)) {
-    eligible = eligible.filter(state => state.counts[collab] >= goal);
-  }
-  const boards = [];
-  for (const state of eligible) {
-    if (boards.some(board => board.mask === state.mask)) continue;
-    if (boards.length && boards.some(board => state.indices.filter(index => !(board.mask & masks[index])).length < 2)) continue;
-    boards.push(state);
-    if (boards.length === limit) return boards;
-  }
-  for (const state of eligible) {
-    if (!boards.some(board => board.mask === state.mask)) boards.push(state);
-    if (boards.length === limit) break;
-  }
-  return boards;
-}
-
-function search(options, { stage, limit, previous = [], guest = "", requiredIds = [] }) {
-  const roster = prepare(options, guest);
-  const blocked = new Set(options.blocked);
-  const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds), goal: options.unlockCollab };
-  const ownedAkali = akali.find(hero => options.owned.includes(hero.id))?.id;
-  const pool = roster.filter(hero => {
-    if (ctx.required.has(hero.id)) return false;
-    if (blocked.has(hero.id) || hero.id === SONA || hero.id === SMEECH) return false;
-    if (hero.id === RAKAN && !options.owned.includes(RAKAN)) return false;
-    if (ownedAkali && hero.id !== ownedAkali && (masks[hero.index] & akaliMask)) return false;
-    if (stage === "open" && hero.cost > 4 && !hero.owned) return false;
-    return !hero.locked || options.otherUnlocks || hero.owned;
-  });
-  const layers = Array.from({ length: limit + 1 }, () => []);
-  let base = {
-    counts: new Uint8Array(names.length), active: 0, progress: 0, slots: 0, tanks: 0, cost: 0,
-    owned: 0, kept: 0, special: 0, hard: 0, expensive: 0, score: 0, mask: 0n, indices: [],
-  };
-  for (const id of requiredIds) base = add(base, roster[byId.get(id).index], ctx);
-  if (base.slots > limit) return [];
-  layers[base.slots].push(base);
-  const compare = (a, b) => b.score - a.score || b.active - a.active || a.cost - b.cost;
-  for (let slots = base.slots; slots < limit; slots++) {
-    const width = stage === "unlock" ? (ctx.goal === 5 ? 425 : 250) : 145;
-    const current = layers[slots].sort(compare).slice(0, width);
-    const seen = [null, new Set(), new Set()];
-    for (const state of current) {
-      for (const hero of pool) {
-        const heroMask = masks[hero.index];
-        if (slots + hero.slots > limit || (state.mask & heroMask)) continue;
-        if ((heroMask & akaliMask) && (state.mask & akaliMask)) continue;
-        const mask = state.mask | heroMask;
-        if (seen[hero.slots].has(mask)) continue;
-        seen[hero.slots].add(mask);
-        layers[slots + hero.slots].push(add(state, hero, ctx));
-      }
-    }
-    layers[slots] = [];
-  }
-  const output = layers[limit].sort(compare);
-  return selectBoards(output, stage, ctx.goal, 3).map(state => {
-    const members = state.indices.map(index => roster[index]);
-    return {
-      ids: members.sort((a, b) => b.cost - a.cost || a.index - b.index).map(hero => hero.id),
-      enabled: names.flatMap((name, index) => state.counts[index] >= thresholds[index]
-        ? [{ name, count: state.counts[index], minimum: thresholds[index], units: members.filter(hero =>
-          hero.contributions.some(([trait]) => trait === index)).map(hero => hero.id) }] : []),
-      unique: [...new Set(members.flatMap(hero => hero.traits.filter(name => !traitIndex.has(name))))],
-      active: state.active,
-      collab: state.counts[collab],
-      population: state.slots,
-      cost: state.cost,
-      guests: guest,
-      goldCards: members.filter(hero => hero.cost >= 4 && !hero.owned).length,
-      extraLocks: members.filter(hero => hero.locked && !hero.owned && hero.id !== SONA && hero.id !== SMEECH).map(hero => hero.id),
-    };
-  });
-}
-
-function solve(raw) {
-  const options = {
-    selected: [], owned: [], blocked: [], otherUnlocks: false,
-    opening: 7, ending: 10, guest: "", stars: {}, emblem: "", emblemHolder: "", unlockCollab: 3,
-    ...raw,
-  };
-  const open = search(options, { stage: "open", limit: options.opening });
-  const unlock = search(options, { stage: "unlock", limit: 9, previous: open[0]?.ids });
-  return { open, unlock, end: finish(options, unlock[0]?.ids) };
-}
-
-function finish(options, previous) {
-  return search(options, {
-    stage: "end", limit: options.ending,
-    previous, guest: options.guest,
-    requiredIds: [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])],
-  });
-}
+// 19.1 图鉴的各星级生命和攻击力、基础攻速、护甲、魔抗、起始/上限法力。末列为同费归一化用的 2★ 裸装技能模拟参照。
+const combatStats = new Map([
+  ["919002",[[650,1170,2106,3042],[60,90,135,203],0.6,40,40,0,0,3003.7]], // 奥拉夫
+  ["919044",[[700,1260,2268,3276],[65,83,124,165],0.65,40,40,30,90,3066.4]], // 塔里克
+  ["919055",[[650,1170,2106,3042],[30,45,68,90],0.75,35,35,0,40,259.8]], // 卡特琳娜
+  ["919060",[[700,1260,2268,3276],[50,75,113,150],0.6,40,40,60,120,2714.6]], // 伊莉丝
+  ["919085",[[700,1260,2268,3276],[45,68,101,135],0.65,45,45,0,0,3339.0]], // 凯南
+  ["919110",[[500,900,1620,2340],[35,68,101,135],0.7,25,25,30,70,161.7]], // 韦鲁斯
+  ["919115",[[500,900,1620,2340],[10,15,23,30],0.7,25,25,0,50,210.0]], // 吉格斯
+  ["919141",[[650,1170,2106,3042],[42,63,95,126],0.75,35,35,0,30,136.5]], // 凯隐
+  ["919142",[[500,900,1620,2340],[30,45,68,101],0.7,25,25,15,90,123.4]], // 佐伊
+  ["919150",[[500,900,1620,2340],[40,60,90,120],0.7,25,25,0,3,123.8]], // 纳尔
+  ["919518",[[500,900,1620,2340],[30,45,68,90],0.7,25,25,0,40,138.8]], // 妮蔻
+  ["919804",[[500,900,1620,2340],[50,75,113,150],0.7,25,25,50,80,155.0]], // 芸阿娜
+  ["919875",[[700,1260,2268,3276],[45,68,101,135],0.6,30,30,30,90,4211.0]], // 瑟提
+  ["919876",[[700,1260,2268,3276],[45,68,101,135],0.6,40,40,40,100,3669.1]], // 莉莉娅
+  ["919954",[[700,1260,2268,3276],[65,98,146,195],0.6,40,40,40,90,2731.4]], // 可酷伯
+  ["919001",[[900,1620,2916,4212],[50,75,113,150],0.6,45,45,20,80,5273.7]], // 安妮
+  ["919018",[[550,990,1782,2574],[45,68,101,135],0.75,30,30,0,55,138.1]], // 崔丝塔娜
+  ["919022",[[550,990,1782,2574],[50,75,113,150],0.75,30,30,20,60,164.1]], // 艾希
+  ["919024",[[750,1350,2430,3510],[15,23,34,45],0.75,50,50,0,30,227.8]], // 贾克斯
+  ["919030",[[550,990,1782,2574],[30,45,68,90],0.75,30,30,10,50,156.4]], // 卡尔萨斯
+  ["919058",[[950,1710,3078,4446],[50,75,113,150],0.65,40,40,60,110,2951.0]], // 雷克顿
+  ["919075",[[950,1710,3078,4446],[50,75,113,150],0.6,45,45,25,75,5565.0]], // 内瑟斯
+  ["919079",[[950,1710,3078,4446],[50,75,113,150],0.55,45,45,30,80,6569.1]], // 古拉加斯
+  ["919081",[[550,990,1782,2574],[40,60,90,120],0.75,30,30,0,35,135.6]], // 伊泽瑞尔
+  ["919099",[[550,990,1782,2574],[30,45,68,90],0.75,30,30,0,40,161.9]], // 拉克丝
+  ["919117",[[550,990,1782,2574],[35,53,79,105],0.75,30,30,0,40,86.9]], // 璐璐
+  ["919147",[[700,1260,2268,3276],[30,45,68,90],0.75,30,30,0,50,112.9]], // 萨勒芬妮
+  ["919164",[[750,1350,2430,3510],[45,68,101,152],0.8,45,45,0,40,296.6]], // 卡蜜尔
+  ["919236",[[550,990,1782,2574],[30,45,68,90],0.75,30,30,0,20,91.2]], // 卢锡安
+  ["919246",[[750,1350,2430,3510],[45,68,101,135],0.8,40,40,0,40,235.1]], // 奇亚娜
+  ["919360",[[550,990,1782,2574],[42,63,95,126],0.75,30,30,0,55,136.8]], // 莎弥拉
+  ["919420",[[950,1710,3078,4446],[50,75,113,150],0.65,45,45,30,90,4962.6]], // 俄洛伊
+  ["919888",[[550,990,1782,2574],[30,45,68,90],0.75,30,30,0,45,156.7]], // 烈娜塔·戈拉斯克
+  ["919003",[[1100,1980,3564],[50,75,113],0.65,50,50,50,120,6015.2]], // 加里奥
+  ["919028",[[850,1530,2754],[30,45,68],0.8,50,50,0,40,228.8]], // 伊芙琳
+  ["919032",[[1200,2160,3888],[50,75,113],0.65,60,60,60,120,4320.0]], // 阿木木
+  ["919050",[[1100,1980,3564],[40,60,90],0.6,50,50,70,120,5417.6]], // 斯维因
+  ["919090",[[800,1440,2592],[35,53,79],0.8,35,35,0,55,130.9]], // 玛尔扎哈
+  ["919119",[[650,1170,2106],[45,68,101],0.75,35,35,0,60,150.1]], // 德莱文
+  ["919134",[[650,1170,2106],[30,45,68],0.75,35,35,0,30,351.3]], // 辛德拉
+  ["919145",[[650,1170,2106],[30,45,68],0.75,35,35,0,30,170.9]], // 卡莎
+  ["919201",[[1100,1980,3564],[55,83,124],0.6,50,50,75,135,7486.0]], // 布隆
+  ["919233",[[850,1530,2754],[50,75,113],0.8,45,45,0,30,185.2]], // 贝蕾亚
+  ["919234",[[850,1530,2754],[55,83,124],0.8,55,55,0,40,163.6]], // 佛耶戈
+  ["919235",[[650,1170,2106],[55,83,124],0.75,35,35,0,20,244.0]], // 赛娜
+  ["919245",[[1100,1980,3564],[50,75,113],0.65,50,50,30,120,5483.1]], // 艾克
+  ["919432",[[650,1170,2106],[30,45,68],0.75,35,35,20,80,223.3]], // 巴德
+  ["919897",[[1100,1980,3564],[50,75,113],0.65,50,50,70,140,5999.4]], // 奎桑提
+  ["919986",[[1000,1800,3240],[50,75,113],0.65,50,50,40,100,8337.6]], // 提伯斯
+  ["919010",[[850,1530,3754],[10,15,23],0.8,40,40,0,50,315.2]], // 凯尔
+  ["919012",[[1400,2520,5536],[60,90,135],0.65,60,60,70,155,4032.0]], // 阿利斯塔
+  ["919062",[[1350,2430,5374],[60,90,135],0.65,65,65,40,100,7976.6]], // 孙悟空
+  ["919067",[[850,1530,3754],[62,93,140],0.8,40,40,0,50,256.0]], // 薇恩
+  ["919083",[[1300,2340,5212],[65,98,146],0.6,60,60,50,100,8718.4]], // 约里克
+  ["919086",[[1300,2340,5212],[60,90,135],0.65,70,70,30,100,9825.1]], // 盖伦
+  ["919089",[[1300,2340,5212],[60,90,135],0.65,60,60,60,115,10524.5]], // 蕾欧娜
+  ["919102",[[1000,1800,4240],[55,83,124],0.65,60,60,40,100,10599.1]], // 希瓦娜
+  ["919103",[[850,1530,3754],[30,45,68],0.8,40,40,0,30,195.5]], // 阿狸
+  ["919104",[[1100,1980,4564],[85,128,191],0.6,60,60,0,30,439.6]], // 格雷福斯
+  ["919154",[[1300,2340,5212],[65,98,146],0.6,60,60,60,110,12106.5]], // 扎克
+  ["919157",[[1100,1980,4564],[60,90,135],0.85,65,65,0,30,437.7]], // 亚索
+  ["919202",[[804,1447,3605],[30,45,68],0.84,44,44,4,4,107.4]], // 烬
+  ["919222",[[850,1530,3754],[55,83,125],0.8,40,40,30,90,160.5]], // 金克丝
+  ["919350",[[850,1530,3754],[30,45,68],0.8,40,40,0,20,308.7]], // 悠米
+  ["919412",[[1200,2160,4888],[50,75,113],0.6,60,60,40,100,7023.6]], // 锤石
+  ["919498",[[850,1530,3754],[55,83,124],0.8,40,40,0,60,175.7]], // 霞
+  ["919777",[[1150,2070,4726],[58,87,131],0.85,70,70,0,50,352.7]], // 永恩
+  ["919800",[[850,1530,3754],[30,45,68],0.8,40,40,0,40,298.2]], // 梅尔
+  ["919805",[[1000,1800,4240],[10,15,23],0.85,65,65,0,25,628.1]], // 洛克
+  ["919893",[[850,1530,3754],[35,68,101],0.75,40,40,0,60,221.2]], // 阿萝拉
+  ["919955",[[800,1440,3592],[30,45,68],0.75,40,40,20,65,243.4]], // 拉露恩
+  ["919004",[[900,1620,7916],[30,45,68],0.8,45,45,0,50,188.0]], // 崔斯特
+  ["919008",[[1150,2070,8726],[40,60,90],0.75,60,60,0,40,168.5]], // 弗拉基米尔
+  ["919017",[[900,1620,7916],[55,83,124],0.8,45,45,0,100,194.1]], // 提莫
+  ["919020",[[1200,2160,8888],[15,23,34],0.5,60,60,20,75,239.4]], // 努努和威朗普
+  ["919021",[[900,1620,7916],[85,128,190],0.85,45,45,0,50,243.0]], // 厄运小姐
+  ["919036",[[1300,2340,9212],[80,120,180],0.6,60,60,20,80,3970.9]], // 蒙多医生
+  ["919040",[[900,1620,7916],[35,53,79],0.85,45,45,0,45,229.1]], // 迦娜
+  ["919064",[[1200,2160,8888],[60,90,135],0.85,70,70,0,50,458.1]], // 李青
+  ["919076",[[1200,2160,8888],[50,75,113],0.8,65,65,20,45,386.8]], // 奈德丽
+  ["919082",[[1200,2160,8888],[75,113,169],0.5,65,65,0,60,255.9]], // 莫德凯撒
+  ["919163",[[950,1710,8078],[30,45,68],0.8,50,50,0,40,263.2]], // 塔莉垭
+  ["919221",[[900,1620,7916],[60,90,135],0.8,45,45,0,150,389.1]], // 泽丽
+  ["919254",[[1200,2160,8888],[80,120,180],0.9,65,65,0,50,326.5]], // 蔚
+  ["919523",[[900,1620,7916],[60,90,135],0.8,45,45,40,180,195.8]], // 厄斐琉斯
+  ["919526",[[1400,2520,9536],[50,75,113],0.7,65,65,40,100,7158.0]], // 芮尔
+  ["919555",[[1200,2160,8888],[70,105,158],0.85,65,65,0,30,386.6]], // 派克
+  ["919887",[[1200,2160,8888],[10,15,23],0.8,60,60,0,100,204.1]], // 格温
+  ["919952",[[1200,2160,8888],[60,90,135],0.85,60,60,0,45,179.0]], // 阿卡丽（K/DA）
+  ["919953",[[1200,2160,8888],[50,75,113],0.9,65,65,0,50,374.3]], // 阿卡丽（真实伤害）
+  ["919037",[[1000,1800,3240],[0,0,0],0.8,50,50,0,220,142.8]], // 娑娜
+  ["919497",[[1450,2610,4698],[65,98,146],0.9,80,80,0,55,391.4]], // 洛
+  ["919981",[[2500,4500,8100],[140,210,315],0.55,80,80,80,120,304.1]], // 纳什男爵
+  ["smeech",[[1300,2340,4212],[70,105,158],0.9,65,65,0,4,526.4]], // 史密奇
+]);
 
 
-// Phase targets calibrate the two scores against boards of a similar cap.
+const tierWeight = { 1: 1.8, 2: 2.45, 3: 3.15, 4: 3.9, 5: 4.7, 7: 6.1 };
 const phaseTargets = {
-  open: { front: 5.5, back: 5.3 },
-  unlock: { front: 6.6, back: 6.3 },
-  end: { front: 8.6, back: 8.5 },
+  open: [5.9, 5.9, 6.5],
+  unlock: [6.9, 6.8, 7.8],
+  end: [13.0, 10.3, 12.6],
 };
-const combatValue = { 1: 1.8, 2: 2.4, 3: 3.0, 4: 3.8, 5: 4.6, 7: 5.8 };
-const supportUnits = new Set(["迦娜", "璐璐"]);
-const tankPriority = { 蕾欧娜: .38, 蒙多医生: .32, 盖伦: .28, 加里奥: .2, 斯维因: .15 };
-const carryPriority = { 娑娜: 1.4, 泽丽: .42, 阿狸: .27, 梅尔: .31, 吉格斯: .24, 德莱文: .2 };
+const support = new Set(["迦娜", "璐璐"]);
+const memberAttack = {
+  "合奏": [[3,.12],[5,.22]], "五杀乐队": [[3,.12],[5,.24],[7,.35]],
+  "古典乐": [[2,.08],[4,.20],[6,.37]], "非主流": [[2,.10],[3,.14],[4,.19],[5,.26]],
+  "花式射手": [[2,.10],[3,.14],[4,.24]], "安可": [[2,.12],[4,.24]],
+  "舞者": [[2,.10],[4,.175],[6,.275]], "电子舞曲": [[2,.11]],
+  "海之歌": [[3,.08],[5,.15],[7,.22]], "高能流行": [[2,.08],[3,.12],[4,.16],[5,.23]],
+  "离子火花": [[3,.028],[5,.085],[7,.11]], "酷炫节拍": [[2,.04],[3,.085],[4,.13]],
+  "音乐制作人": [[2,.12],[4,.22]],
+};
+const memberHealth = {
+  "离子火花": [[3,100],[5,225],[7,400]], "高能流行": [[2,100],[3,150],[4,200],[5,350]],
+};
+const targetedReduction = new Set(["莉莉娅", "盖伦"]);
+const knownControl = new Set(["加里奥", "奎桑提", "扎克", "布隆", "阿木木", "阿利斯塔", "塔莉垭", "洛", "娑娜", "纳什男爵"]);
+
+const step = (value, tiers) => tiers.reduce((current, [threshold, effect]) => value >= threshold ? effect : current, 0);
+const ratio = (value, target) => 10 * (1 - Math.exp(-Math.max(0, value) / target * 1.15));
+
+function plannedStars(hero, stage, options) {
+  const stars = options.stars?.[hero.id] ?? 1;
+  return stage === "end" && hero.cost === 5 ? Math.max(2, stars) : stars;
+}
+
+function effectiveHealth(hp, armor, resist) {
+  return hp / (.5 / (1 + armor / 100) + .5 / (1 + resist / 100));
+}
+
+const cohorts = new Map();
+const units = heroes.map(hero => {
+  const [role, range] = combatProfiles.get(hero.id);
+  const [hp, ad, speed, armor, resist, startMana, maxMana, benchmark] = combatStats.get(hero.id);
+  const physical = role.startsWith("物理");
+  // Use mana and attack cadence as a base stat signal. Special cast rules are represented in the skill benchmark.
+  const manaGap = Math.max(32, maxMana - startMana * .45);
+  const castingRate = maxMana >= 15 ? (9 * speed + 3) / manaGap : .22;
+  const baseStat = hero.tank ? effectiveHealth(hp[0], armor, resist)
+    : ad[0] * speed * (physical ? 1 : .42) + castingRate * (physical ? 68 : 250);
+  const unit = { ...hero, role, range, hp, ad, speed, armor, resist, startMana, maxMana,
+    benchmark, baseStat, physical, support: support.has(hero.name) };
+  const key = hero.cost + (hero.tank ? "-tank" : "-damage");
+  if (!cohorts.has(key)) cohorts.set(key, []);
+  cohorts.get(key).push(unit);
+  return unit;
+});
+
+function cohortPosition(group, attr, value) {
+  let stronger = 0;
+  let equal = 0;
+  for (const peer of group) {
+    if (peer[attr] > value) stronger++;
+    else if (peer[attr] === value) equal++;
+  }
+  return { place: stronger + 1, percentile: group.length > 1 ? 1 - (stronger + (equal - 1) / 2) / (group.length - 1) : .5 };
+}
+
+const unitRatings = new Map();
+for (const group of cohorts.values()) {
+  for (const unit of group) {
+    const base = cohortPosition(group, "baseStat", unit.baseStat);
+    const skill = cohortPosition(group, "benchmark", unit.benchmark);
+    const normalized = .6 * base.percentile + .4 * skill.percentile;
+    const weight = tierWeight[unit.cost] * (.74 + .52 * normalized);
+    unitRatings.set(unit.id, { ...unit, weight, size: group.length, statsRank: base.place, skillRank: skill.place, normalized });
+  }
+}
+
+function combatTraitValues(hero, pool, count, strength, active) {
+  const belongs = name => strength(name).has(hero.id) ? count(name) : 0;
+  const jazz = count("爵士乐") >= 2 ? Math.min(4, count("爵士乐")) : 0;
+  const groupCount = jazz ? Math.min(active.length, 16) : 0;
+  const guard = count("护卫");
+  const choir = count("主唱");
+  const choreo = count("编舞师");
+  const groupMana = count("天才");
+  const memberKda = belongs("K/DA");
+  const rb = count("R&B");
+  const health = 1 + groupCount * ([0,0,.01,.015,.02][jazz])
+    + step(belongs("主唱"), [[2,.20],[4,.31],[6,.47]])
+    + step(belongs("国风"), [[3,pool.level * .02]])
+    + (pool.disco ? .09 : 0);
+  const flatHealth = (choir >= 2 ? 100 : 0) + (pool.steel.has("瑟提") ? 75 : 0)
+    + Object.entries(memberHealth).reduce((sum, [name, tiers]) => sum + step(belongs(name), tiers), 0);
+  const front = hero.tank || hero.range < 3;
+  const shield = (front ? step(choreo, [[2,150],[3,225],[4,375],[5,550]]) : 0) * (belongs("编舞师") ? 2 : 1) * .64;
+  const kdaShield = memberKda >= 5 ? .084 * (memberKda >= 10 ? 1.25 : 1) : 0;
+  const resist = (guard >= 2 ? (belongs("护卫") ? step(guard, [[2,22],[4,55],[6,105]]) : 15) : 0)
+    + (pool.steel.has("奎桑提") ? 8 : 0) + (belongs("国风") >= 2 ? 2 * pool.level : 0);
+  const juggernaut = step(belongs("主宰"), [[2,.215],[4,.315],[6,.415]]);
+  const durability = 1 - (1 - juggernaut) * (1 - (rb ? .03 : 0)) * (1 - (belongs("非主流") >= 5 ? .10 : 0))
+    * (1 - (count("古典乐") >= 2 ? .027 : 0));
+  const castBonus = step(belongs("天才"), [[2,.06],[3,.09],[4,.14],[5,.17]]) + (groupMana >= 2 ? .027 : 0);
+  const apBonus = step(count("法师"), [[2,.12],[4,.18],[6,.30]]);
+  const mageBonus = step(belongs("法师"), [[2,.25],[4,.50],[6,.75]]);
+  const speedBonus = count("迅击鼓手") >= 2 ? .065 + step(belongs("迅击鼓手"), [[2,.07],[3,.11],[4,.18],[5,.25]]) : 0;
+  const steelAttack = (pool.steel.has("凯隐") ? (hero.physical ? .055 : .017) : 0)
+    + (pool.steel.has("拉露恩") ? (hero.physical ? .026 : .05) : 0)
+    + (pool.steel.has("厄斐琉斯") ? .04 : 0) + (pool.steel.has("伊泽瑞尔") ? .027 : 0);
+  const spotlightBonus = hero.id === pool.spotlight ? step(count("经纪人"), [[2,.055],[3,.09],[4,.12]]) : 0;
+  const rock = step(count("摇滚恶魔"), [[3,.022],[4,.035],[5,.071],[7,.106]]);
+  const damage = 1 + Object.entries(memberAttack).reduce((total, [name, tiers]) => total + step(belongs(name), tiers), 0)
+    + groupCount * ([0,0,.01,.015,.0175][jazz])
+    + (front ? 0 : step(choreo, [[2,.06],[3,.09],[4,.13],[5,.18]]) * (belongs("编舞师") ? 2 : 1))
+    + (hero.physical ? .37 : .72) * Math.max(apBonus, mageBonus)
+    + castBonus + speedBonus + steelAttack + spotlightBonus + rock
+    + (memberKda >= 3 ? .055 : 0) + (memberKda >= 7 ? .071 : 0)
+    + step(belongs("真实伤害"), [[3,.06],[5,.10]])
+    + step(belongs("国风"), [[2,pool.level * .014]]);
+  return { health, flatHealth, shield, kdaShield, resist, durability, damage };
+}
+
+function weighted(values, weights) {
+  return values.reduce((sum, value, index) => sum + value * (weights[index] ?? 0), 0);
+}
+
+function evaluateCombat(stage, board) {
+  const members = board.ids.map(id => unitRatings.get(id));
+  const traits = new Map(board.enabled.map(({ name, count, units }) => [name, { count, units: new Set(units) }]));
+  const count = name => traits.get(name)?.count ?? 0;
+  const none = new Set();
+  const strength = name => traits.get(name)?.units ?? none;
+  const pool = {
+    disco: members.some(hero => hero.name === "努努和威朗普"), level: board.population,
+    steel: new Set(members.filter(hero => strength("心之钢").has(hero.id)).map(hero => hero.name)),
+    spotlight: members.filter(hero => !hero.tank && !hero.support).sort((a,b) => b.weight - a.weight)[0]?.id,
+  };
+  const unitScores = members.map(hero => {
+    const stars = board.stars?.[hero.id] ?? 1;
+    const hp = hero.hp[Math.min(stars, hero.hp.length) - 1];
+    const ad = hero.ad[Math.min(stars, hero.ad.length) - 1];
+    const bonus = combatTraitValues(hero, pool, count, strength, board.enabled);
+    const nakedEhp = effectiveHealth(hp, hero.armor, hero.resist);
+    const empoweredEhp = effectiveHealth(hp * (bonus.health + bonus.kdaShield) + bonus.flatHealth + bonus.shield,
+      hero.armor + bonus.resist, hero.resist + bonus.resist) / (1 - bonus.durability);
+    const baseTank = hero.weight * (nakedEhp / effectiveHealth(hero.hp[0], hero.armor, hero.resist)) ** .78;
+    const adScale = hero.ad[0] ? ad / hero.ad[0] : 1 + (stars - 1) * .48;
+    const skillScale = [1,1.48,2.05,2.72][stars - 1] ?? 1;
+    const baseDamage = hero.weight * (hero.physical ? .68 * adScale + .32 * skillScale : .14 * adScale + .86 * skillScale)
+      * (hero.support ? .48 : 1) / Math.sqrt(hero.slots);
+    return {
+      ...hero, stars, baseTank, baseDamage, bonus,
+      tankScore: baseTank * empoweredEhp / nakedEhp,
+      damageScore: baseDamage * bonus.damage,
+    };
+  });
+  const tanks = unitScores.filter(hero => hero.tank).sort((a, b) => b.tankScore - a.tankScore);
+  const ranged = unitScores.filter(hero => !hero.tank && hero.range >= 3).sort((a, b) => b.damageScore - a.damageScore);
+  const melee = unitScores.filter(hero => !hero.tank && hero.range < 3).sort((a, b) => b.damageScore - a.damageScore);
+  const tankWeights = [1,.7,.43,.22];
+  const damageWeights = [1,.43,.21,.10];
+  const bruisers = [...melee].sort((a,b) => b.tankScore - a.tankScore);
+  const defense = weighted(tanks.map(hero => hero.tankScore), tankWeights)
+    + weighted(bruisers.map(hero => hero.tankScore), [.15,.08]);
+  const bareDefense = weighted(tanks.map(hero => hero.baseTank), tankWeights)
+    + weighted(bruisers.map(hero => hero.baseTank), [.15,.08]);
+  const backPower = weighted(ranged.map(hero => hero.damageScore), damageWeights);
+  const meleePower = weighted(melee.map(hero => hero.damageScore), [1,.32,.12]);
+  const attack = Math.max(backPower + meleePower * .26, meleePower * .78);
+  const bareBack = weighted(ranged.map(hero => hero.baseDamage), damageWeights);
+  const bareMelee = weighted(melee.map(hero => hero.baseDamage), [1,.32,.12]);
+  const bareAttack = Math.max(bareBack + bareMelee * .26, bareMelee * .78);
+  const attackWeights = [...ranged.slice(0, 3), ...melee.slice(0, 2)].map(hero => ({
+    score: hero.damageScore * (hero.range < 3 ? .7 : 1),
+    share: hero.role.startsWith("混伤") ? .5 : hero.physical ? 1 : 0,
+  }));
+  const totalWeight = attackWeights.reduce((sum, value) => sum + value.score, 0);
+  const physicalShare = totalWeight ? attackWeights.reduce((sum, value) => sum + value.score * value.share, 0) / totalWeight : .5;
+  const [frontTarget, backTarget, damageTarget] = phaseTargets[stage];
+  const lead = ranged.find(hero => hero.id === SONA) ?? ranged.find(hero => !hero.support) ?? melee[0] ?? ranged[0];
+  const tank = tanks[0];
+  const native = {
+    armor: null,
+    magic: unitScores.find(hero => hero.name === "玛尔扎哈" || hero.name === "弗拉基米尔" && hero.stars >= 3),
+    wound: unitScores.find(hero => hero.name === "安妮" || hero.name === "崔斯特"),
+    reduce: tank?.bonus.durability >= .10 ? { label: "主坦羁绊减伤", strength: 1 }
+      : count("R&B") ? { label: "R&B 技能减伤", strength: .56 }
+      : count("古典乐") ? { label: "古典乐沉醉减伤", strength: .42 }
+      : unitScores.some(hero => targetedReduction.has(hero.name)) ? { label: "弱化敌方伤害", strength: .42 } : null,
+  };
+  const traitsDelta = 4.2 * (ratio(defense, frontTarget) - ratio(bareDefense, frontTarget))
+    + 4 * (ratio(attack, damageTarget) - ratio(bareAttack, damageTarget));
+  const control = Math.min(unitScores.filter(hero => knownControl.has(hero.name)).length, 4) * .85;
+  return {
+    front: ratio(defense, frontTarget), back: ratio(backPower, backTarget),
+    basePoints: .42 * ratio(defense, frontTarget) * 10 + .40 * ratio(attack, damageTarget) * 10 + control,
+    traitsDelta,
+    physicalShare, tanks, ranged, melee, unitScores, lead, native,
+  };
+}
+
+
 const magicAttackers = new Set(["吉格斯", "巴德", "凯尔", "崔斯特"]);
 const physicalCasters = new Set(["德莱文", "赛娜", "韦鲁斯", "伊泽瑞尔"]);
-const offensiveTraits = [
-  "花式射手", "编舞师", "非主流", "音乐制作人", "安可", "舞者", "法师", "主唱", "迅击鼓手", "天才",
-  "海之歌", "离子火花", "五杀乐队", "摇滚恶魔", "真实伤害", "K/DA", "古典乐",
-];
-
-function fightersOnBoard(board) {
-  return board.ids.map(id => {
-    const hero = byId.get(id);
-    const [role, range] = combatProfiles.get(id);
-    return { ...hero, role, range, support: supportUnits.has(hero.name), physical: role.startsWith("物理") };
-  });
-}
-
-function rankCombat(board) {
-  const members = fightersOnBoard(board);
-  const active = new Map(board.enabled.map(trait => [trait.name, trait]));
-  const has = (hero, name) => active.get(name)?.units.includes(hero.id);
-  const jazzTier = Math.min(active.get("爵士乐")?.count ?? 0, 4);
-  const teamDefense = (active.has("护卫") ? .34 : 0) + (active.has("R&B") ? .22 : 0) + jazzTier * .12;
-  const tanks = members.filter(hero => hero.tank).map(hero => ({
-    ...hero,
-    value: combatValue[hero.cost] + (tankPriority[hero.name] ?? 0) + (has(hero, "主宰") ? .4 : 0)
-      + (has(hero, "K/DA") && active.get("K/DA")?.count >= 5 ? .18 : 0),
-  })).sort((a, b) => b.value - a.value);
-  const carries = members.filter(hero => !hero.tank).map(hero => ({
-    ...hero,
-    value: (combatValue[hero.cost] + (carryPriority[hero.name] ?? 0)
-      + Math.min(offensiveTraits.filter(name => has(hero, name)).length, 4) * .21
-      + (has(hero, "合奏") ? (board.collab >= 5 ? .51 : .28) : 0)) * (hero.support ? .47 : 1),
-  })).sort((a, b) => b.value - a.value);
-  const ranged = carries.filter(hero => hero.range >= 3);
-  const melee = carries.filter(hero => hero.range < 3);
-  const backups = members.filter(hero => !hero.tank && hero.role.includes("战士") && hero.range <= 2).length;
-
-  const defense = tanks.reduce((value, tank, index) => value + tank.value * ([1, .64, .37, .13][index] ?? 0), 0)
-    + (tanks.length ? teamDefense : 0) + Math.min(backups, 2) * .32;
-  const offense = (ranged[0]?.value ?? 0) + (ranged[1]?.value ?? 0) * .34 + (ranged[2]?.value ?? 0) * .13
-    + (ranged.length ? jazzTier * .13 : 0);
-  return { tanks, ranged, melee, defense, offense, active };
-}
-
-function scoreAgainstTarget(value, target) {
-  return Math.min(10, Math.max(0, value / target * 7)).toFixed(1);
-}
 
 function carryGear(carry) {
   if (carry.id === SONA) return {
@@ -1128,18 +1230,6 @@ function carryGear(carry) {
   };
 }
 
-function tankGear(stage, tank) {
-  return {
-    label: "主坦",
-    hero: tank?.id,
-    items: stage === "open"
-      ? ["日炎斗篷", "石像鬼石板甲", "狂徒铠甲"]
-      : ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"],
-    alternatives: ["坚定之心", "巨龙之爪", "棘刺背心"],
-    detail: tank ? "主坦负责承伤。法系多换龙牙，普攻或暴击多换反甲。" : "当前阵容优先补一名坦克，再让升到二星的前排拿肉装。",
-  };
-}
-
 function stageAdvice(stage, board, front, back, tank, carry) {
   const limits = [];
   if (stage === "unlock" && board.active < 9) limits.push("先补齐 " + (9 - board.active) + " 个非单人羁绊，再用本盘解锁史密奇。");
@@ -1164,69 +1254,356 @@ function stageAdvice(stage, board, front, back, tank, carry) {
   return [...limits, direction[stage]].slice(0, 3);
 }
 
-function analyzeLineup(stage, board) {
-  const { tanks, ranged, melee, defense, offense, active } = rankCombat(board);
-  const { front: targetFront, back: targetBack } = phaseTargets[stage];
-  const front = scoreAgainstTarget(defense, targetFront);
-  const back = scoreAgainstTarget(offense, targetBack);
+const equipmentEffects = {
+  armor: ["薄暮法袍", "最后的轻语"],
+  magic: ["离子火花", "虚空之杖"],
+  reduce: ["坚定之心", "振奋盔甲"],
+  wound: ["日炎斗篷", "莫雷洛秘典", "红霸符"],
+};
+
+function gearPlan(stage, board, model) {
+  const { lead, native, physicalShare, tanks, ranged, melee } = model;
   const tank = tanks[0];
-  const carry = ranged[0]?.support && melee[0] ? melee[0] : ranged[0] ?? melee[0];
-  const supportTank = tanks[1];
-  const frontGear = tankGear(stage, tank);
-  const mainGear = carry && { label: stage === "end" ? "主 C" : "打工输出", hero: carry.id, ...carryGear(carry) };
-  const secondary = board.ids.includes(SMEECH) && carry?.id !== SMEECH
-    ? { label: "副输出", hero: SMEECH, ...carryGear(byId.get(SMEECH)) }
-    : null;
-  const extraRear = ranged.find(hero => hero.id !== carry?.id && !hero.support);
-  const utility = supportTank
-    ? {
-        label: "补减抗", hero: supportTank.id,
-        items: [carry?.physical ? "薄暮法袍" : "离子火花"],
-        alternatives: [carry?.physical ? "最后的轻语" : "虚空之杖"],
-        detail: "副坦补减抗。替代装备可交给同伤害类型的后排。",
+  const tankItems = stage === "open" && !native.wound
+    ? ["日炎斗篷", "石像鬼石板甲"] : ["石像鬼石板甲", "狂徒铠甲"];
+  if ((native.reduce?.strength ?? 0) < .9) tankItems.push("振奋盔甲");
+  else if (tankItems[0] === "日炎斗篷") tankItems.push("狂徒铠甲");
+  else tankItems.push(tank?.armor >= tank?.resist ? "巨龙之爪" : "棘刺背心");
+  const tankGear = {
+    label: "主坦", hero: tank?.id, items: tankItems,
+    alternatives: ["坚定之心", "巨龙之爪", "棘刺背心"].filter(name => !tankItems.includes(name)),
+    detail: tank ? "石像鬼负责顶集火，生命值装撑住开场。法系多换龙牙，普攻或暴击多换反甲。"
+      : "先补能升二星的坦克，再考虑将肉装交给这名前排。",
+  };
+  const mainGear = lead && { label: stage === "end" ? "主 C" : "打工输出", hero: lead.id, ...carryGear(lead) };
+  const secondary = board.ids.includes(SMEECH) && lead?.id !== SMEECH
+    ? { label: "副输出", hero: SMEECH, ...carryGear(byId.get(SMEECH)) } : null;
+  const gear = [mainGear, tankGear, secondary].filter(Boolean);
+  const already = (effect) => {
+    for (const set of gear) {
+      if (!set.hero) continue;
+      const item = set.items.find(name => equipmentEffects[effect].includes(name));
+      if (item) return { item, hero: set.hero };
+    }
+    return null;
+  };
+  const allocated = new Set();
+  const sideFront = [...tanks.slice(1), ...melee.filter(hero => hero.role.includes("战士") && hero.id !== lead?.id)];
+  const sideRear = ranged.filter(hero => hero.id !== lead?.id && !hero.support);
+
+  function assignEffect(effect, candidates) {
+    const existing = already(effect);
+    if (existing) return existing;
+    const assign = (hero, item, replace) => {
+      let set = gear.find(value => value.hero === hero.id);
+      if (!set) {
+        set = { label: "功能位", hero: hero.id, items: [], alternatives: [], detail: "同类减抗或重伤留一个稳定来源，空出的格子再给续航或输出。" };
+        gear.push(set);
       }
-    : stage !== "open" && extraRear && {
-        label: "补减疗", hero: extraRear.id,
-        items: [extraRear.physical ? "红霸符" : "莫雷洛秘典"],
-        alternatives: [],
-        detail: "由副输出挂重伤。已经有日炎等减疗时可把散件留作其他用途。",
-      };
-  const gear = [mainGear, frontGear, secondary, utility].filter(Boolean);
+      if (set.items.length < 3) set.items.push(item);
+      else if (replace && !allocated.has(set.items.at(-1))) set.items[set.items.length - 1] = item;
+      else return null;
+      allocated.add(item);
+      return { item, hero: hero.id };
+    };
+    for (const [pool, item] of candidates) {
+      const slotsUsed = hero => gear.find(set => set.hero === hero.id)?.items.length ?? 0;
+      for (const hero of [...pool].sort((a,b) => slotsUsed(a) - slotsUsed(b))) {
+        const match = assign(hero, item, false);
+        if (match) return match;
+      }
+    }
+    const substitute = candidates.flatMap(([pool, item]) => pool.map(hero => [hero, item]));
+    for (const [hero, item] of substitute) {
+      if (hero.id === tank?.id && effect !== "reduce" && already("reduce")?.hero === tank.id) continue;
+      const match = assign(hero, item, true);
+      if (match) return match;
+    }
+    return null;
+  }
+
+  function coverageRow(id, label, desired, candidates, value) {
+    const source = native[id];
+    const intrinsic = source?.strength ?? (source ? .97 : 0);
+    const equip = desired && intrinsic < .9 ? assignEffect(id, candidates) : null;
+    const covered = equip ? Math.max(intrinsic, id === "reduce" ? .94 : .83) : intrinsic;
+    return { id, label, intrinsic, source, equip, desired, covered, value };
+  }
+
+  const physNeeded = physicalShare >= .12;
+  const magicNeeded = physicalShare <= .88;
+  const damageModes = [
+    ["armor", "护甲击碎", physNeeded,
+      [[sideFront, "薄暮法袍"], [sideRear.filter(hero => hero.physical), "最后的轻语"],
+        [lead?.physical ? [lead] : [], "最后的轻语"], [tank ? [tank] : [], "薄暮法袍"]],
+      physNeeded ? .15 + .28 * physicalShare : 0],
+    ["magic", "魔抗击碎", magicNeeded,
+      [[sideFront, "离子火花"], [sideRear.filter(hero => !hero.physical), "虚空之杖"],
+        [lead && !lead.physical ? [lead] : [], "虚空之杖"], [tank ? [tank] : [], "离子火花"]],
+      magicNeeded ? .15 + .28 * (1 - physicalShare) : 0],
+  ].sort((a,b)=>b[4]-a[4]);
+  const reduction = coverageRow("reduce", "前排减伤", true, [[tank ? [tank] : [], "振奋盔甲"]], .28);
+  const debuffs = damageModes.map(([id, label, desired, candidates, value]) => coverageRow(id, label, desired, candidates, value));
+  const wounds = coverageRow("wound", "重伤", true,
+    [[sideFront, "日炎斗篷"], [sideRear.filter(hero => !hero.physical), "莫雷洛秘典"],
+      [sideRear.filter(hero => hero.physical), "红霸符"], [tank ? [tank] : [], "日炎斗篷"]], .14);
+  const coverage = [...debuffs, reduction, wounds];
   if (stage === "end") {
     const spare = [...ranged, ...melee, ...tanks].find(hero =>
       hero.cost >= 4 && !gear.some(set => set.hero === hero.id));
     if (spare) gear.push({
-      label: "剩余拳套", hero: spare.id, items: ["窃贼手套"], alternatives: [],
-      detail: "核心成装分配好后，可把两只多余拳套交给这个空装备位。手套占满三个装备格。",
+      label: "多余拳套", hero: spare.id, items: ["窃贼手套"], alternatives: [],
+      detail: "核心成装分配好后，可把两只多余拳套交给这个弈子。手套占满三个装备格。",
     });
   }
-  const earlyBurn = frontGear.items[0] === "日炎斗篷";
   const frontStep = {
-    item: frontGear.items[0], hero: tank?.id, label: "承伤",
-    reason: earlyBurn ? "过渡先补前排与减疗。" : "交给站前排的主坦，抗住集火。",
+    item: tankGear.items[0], hero: tank?.id, label: "先补前排",
+    reason: tankGear.items[0] === "日炎斗篷" ? "过渡先补承伤和重伤。" : "主坦优先承受第一波集火。",
   };
-  const mainStep = mainGear && {
-    item: mainGear.items[0], hero: carry.id, label: stage === "end" ? "琴女启动" : "输出启动",
-    reason: carry.id === SONA ? "两滴眼泪先合蓝霸符。只有眼泪和斗篷时可先做头盔。"
-      : carry.range < 3 ? "近战打工先补吸血，留出持续输出时间。"
-      : "先保当前输出，前排能站住时优先做。",
+  const leadStep = lead && {
+    item: mainGear.items[0], hero: lead.id, label: stage === "end" ? "琴女启动" : "提升打工输出",
+    reason: lead.id === SONA ? "两滴眼泪合蓝霸符。眼泪和斗篷可先做适应性头盔。"
+      : lead.range < 3 ? "近战先补续航，留出持续输出时间。" : "前排能站住时先给后排装。",
   };
-  const frontFirst = !mainStep || Number(front) < 5.8 || stage !== "end" && Number(front) + .55 < Number(back);
-  const orders = (frontFirst ? [frontStep, mainStep] : [mainStep, frontStep]).filter(Boolean);
-  if (utility) orders.push({
-    item: utility.items[0], hero: utility.hero, label: utility.label,
-    reason: "核心装备有了再补功能装，同类效果选一件即可。",
-  });
-  else if (mainGear) orders.push({ item: mainGear.items[2], hero: mainGear.hero, label: "补伤害", reason: "前排与启动装齐了再补第三件输出装。" });
+  const frontFirst = !leadStep || model.front < 5.8 || stage !== "end" && model.front + .55 < model.back;
+  const orders = (frontFirst ? [frontStep, leadStep] : [leadStep, frontStep]).filter(Boolean);
+  for (const value of [...coverage].sort((a,b) => b.value - a.value)) {
+    if (!value.equip || orders.some(order => order.item === value.equip.item && order.hero === value.equip.hero)) continue;
+    orders.push({
+      ...value.equip, label: value.label,
+      reason: value.id === "reduce" ? "给主坦补独立减伤，降低持续承伤压力。"
+        : value.id === "wound" ? "补一处稳定减疗，同类装备选一件。"
+          : "将减抗与当前输出类型搭配，同类效果选一件。",
+    });
+  }
+  return { gear, orders, coverage };
+}
+
+function evaluateLineup(stage, board) {
+  const model = evaluateCombat(stage, board);
+  const plan = gearPlan(stage, board, model);
+  const totalWeight = plan.coverage.reduce((sum, value) => sum + value.value, 0);
+  const utility = 14 * plan.coverage.reduce((sum, value) => sum + value.value * value.covered, 0) / totalWeight;
+  const overall = Math.min(100, model.basePoints + utility);
+  return { model, ...plan, overall, utility };
+}
+
+function analyzeLineup(stage, board) {
+  const { model, gear, orders, coverage, overall, utility } = evaluateLineup(stage, board);
+  const { tanks, ranged, melee, lead, front, back, physicalShare, traitsDelta } = model;
+  const active = new Set(board.enabled.map(trait => trait.name));
+  const missing = coverage.filter(value => value.desired && value.covered < .8);
+  const suggestions = stageAdvice(stage, board, front, back, tanks[0], lead);
+  if (missing.length) suggestions.push("功能位还可补 " + missing.map(value => value.label).join("、") + "。");
+  const reference = [...new Set([tanks[0], lead, ranged.find(hero => hero !== lead), melee[0]].filter(Boolean))];
   return {
-    front, back,
+    front: front.toFixed(1), back: back.toFixed(1), overall: overall.toFixed(1), utility: utility.toFixed(1),
+    traitsDelta: traitsDelta.toFixed(1), physicalShare: Math.round(physicalShare * 100),
     frontEvidence: [tanks.length ? tanks.length + " 名坦克" : "缺专职坦克",
       ...["护卫", "主宰", "爵士乐", "R&B"].filter(name => active.has(name)).slice(0, 2)].join(" · "),
     backEvidence: ranged.length ? ranged[0].name + "领衔 · " + ranged.length + " 名后排"
       : melee.length ? "近战输出 · " + melee[0].name : "缺有效输出位",
-    suggestions: stageAdvice(stage, board, Number(front), Number(back), tank, carry),
-    gear, orders,
+    suggestions, gear, orders, coverage, reference,
+    fiveStarCount: board.ids.filter(id=>byId.get(id).cost === 5 && board.stars?.[id] >= 2).length,
   };
+}
+
+
+const names = Object.keys(traits);
+const traitIndex = new Map(names.map((name, index) => [name, index]));
+const thresholds = names.map(name => traits[name][0]);
+const jazz = traitIndex.get("爵士乐");
+const collab = traitIndex.get("合奏");
+const kda = traitIndex.get("K/DA");
+const nativeTraits = heroes.map(hero => hero.traits.filter(name => traitIndex.has(name)));
+const masks = heroes.map((_, index) => 1n << BigInt(index));
+const akali = heroes.filter(hero => hero.name.startsWith("阿卡丽（"));
+const akaliMask = akali.reduce((mask, hero) => mask | masks[hero.index], 0n);
+
+function prepare(options, stage, guest = "") {
+  const selected = new Set(options.selected);
+  const favorite = new Set(options.owned);
+  return heroes.map(hero => {
+    const contributions = new Set(nativeTraits[hero.index]);
+    if (selected.has(hero.id)) contributions.add("合奏");
+    if (hero.id === SONA && guest) contributions.add(guest);
+    if (hero.id === options.emblemHolder && options.emblem) contributions.add(options.emblem);
+    const stars = plannedStars(hero, stage, options);
+    const rating = unitRatings.get(hero.id);
+    return {
+      ...hero,
+      owned: favorite.has(hero.id),
+      stars,
+      power: rating.weight * (1 + (stars - 1) * (hero.tank ? .54 : .43)) / Math.sqrt(hero.slots),
+      contributions: [...contributions].map(name => {
+        const index = traitIndex.get(name);
+        return [index, index === kda ? stars : 1];
+      }),
+    };
+  });
+}
+
+function add(state, hero, ctx) {
+  const counts = state.counts.slice();
+  let active = state.active;
+  let progress = state.progress;
+  for (const [index, amount] of hero.contributions) {
+    const threshold = thresholds[index];
+    const previous = counts[index];
+    counts[index] += amount;
+    if (previous < threshold) {
+      progress += (Math.min(counts[index], threshold) - previous) / threshold;
+      if (counts[index] >= threshold) active++;
+    }
+  }
+  const slots = state.slots + hero.slots;
+  const tanks = state.tanks + Number(hero.tank);
+  const cost = state.cost + hero.cost;
+  const owned = state.owned + Number(hero.owned);
+  const kept = state.kept + Number(ctx.previous.has(hero.id));
+  const power = state.power + hero.power;
+  const hard = state.hard + Number(hero.locked && !hero.owned && !ctx.required.has(hero.id));
+  const expensive = state.expensive + Number(hero.cost >= 4 && !hero.owned);
+  const ensemble = counts[collab];
+  const jazzTier = counts[jazz] >= 2 ? Math.min(counts[jazz], 4) : 0;
+  const front = Math.min(tanks, ctx.stage === "open" ? 2 : 3);
+  let score;
+  if (ctx.stage === "open") {
+    score = (ensemble >= 3 ? 27 : ensemble * 6) + (ensemble >= 5 ? 4 : 0)
+      + active * 3.4 + progress * 1.0 + jazzTier * 1.9 + front * 2.3
+      + owned * 1.7 + power * .46 - Math.max(tanks - 3, 0) * 1.5 - cost * .29 - hard * 1.3 - expensive * 1.25;
+  } else if (ctx.stage === "unlock") {
+    score = (active >= 9 ? 40 : 0) + active * (slots === ctx.limit ? .75 : 5)
+      + progress * (slots === ctx.limit ? .25 : 2)
+      + Math.min(ensemble, ctx.goal) * (ctx.goal === 5 ? 4 : 2) + jazzTier * .8 + owned * 1.8
+      + kept * .8 + front * .45 + power * .47 - cost * .36 - hard * 1.8 - expensive * 1.2;
+  } else {
+    score = active * 2.8 + progress * .6 + jazzTier * 2.5
+      + (ensemble >= 3 ? 5 : ensemble * 1.15) + (ensemble >= 5 ? 2.6 : 0)
+      + power * 1.06 + front * 3.15 + owned * .7 + kept * .45
+      - Math.max(tanks - 4, 0) * 1.8 - hard * 1.2;
+  }
+  return {
+    counts, active, progress, slots, tanks, cost, owned, kept, power, hard, expensive, score,
+    mask: state.mask | masks[hero.index],
+    indices: [...state.indices, hero.index],
+  };
+}
+
+function selectBoards(ranked, stage, goal, toBoard) {
+  let eligible = ranked;
+  if (stage === "unlock" && ranked.some(state => state.active >= 9)) {
+    eligible = ranked.filter(state => state.active >= 9);
+  }
+  if (stage === "unlock" && eligible.some(state => state.counts[collab] >= goal)) {
+    eligible = eligible.filter(state => state.counts[collab] >= goal);
+  }
+  const scored = [];
+  const seen = new Set();
+  for (const state of eligible) {
+    if (seen.has(state.mask)) continue;
+    seen.add(state.mask);
+    const board = toBoard(state);
+    const { overall } = evaluateLineup(stage, board);
+    board.overall = Number(overall.toFixed(1));
+    const transition = stage === "end"
+      ? state.kept * .5 + state.owned * .5 - state.hard * 1.4
+      : state.kept * .62 + state.owned * 1.18 - state.hard * 1.4 - state.expensive * 1.16 - state.cost * .27;
+    scored.push({ state, board, transition });
+    if (scored.length >= (stage === "end" ? 200 : 150)) break;
+  }
+  scored.sort((a,b) => b.board.overall - a.board.overall
+    || b.transition - a.transition || a.state.cost - b.state.cost);
+  const chosen = [];
+  for (const choice of scored) {
+    if (chosen.some(other => choice.state.indices.filter(index => !(other.state.mask & masks[index])).length < 2)) continue;
+    chosen.push(choice);
+    if (chosen.length === 3) return chosen.map(option => option.board);
+  }
+  for (const choice of scored) {
+    if (!chosen.includes(choice)) chosen.push(choice);
+    if (chosen.length === 3) break;
+  }
+  return scored.filter(option => chosen.includes(option)).map(option => option.board);
+}
+
+function search(options, { stage, limit, previous = [], guest = "", requiredIds = [] }) {
+  const roster = prepare(options, stage, guest);
+  const blocked = new Set(options.blocked);
+  const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds), goal: options.unlockCollab };
+  const ownedAkali = akali.find(hero => options.owned.includes(hero.id))?.id;
+  const pool = roster.filter(hero => {
+    if (ctx.required.has(hero.id)) return false;
+    if (blocked.has(hero.id) || hero.id === SONA || hero.id === SMEECH) return false;
+    if (hero.id === RAKAN && !options.owned.includes(RAKAN)) return false;
+    if (ownedAkali && hero.id !== ownedAkali && (masks[hero.index] & akaliMask)) return false;
+    if (stage === "open" && hero.cost > 4 && !hero.owned) return false;
+    return !hero.locked || options.otherUnlocks || hero.owned;
+  });
+  const layers = Array.from({ length: limit + 1 }, () => []);
+  let base = {
+    counts: new Uint8Array(names.length), active: 0, progress: 0, slots: 0, tanks: 0, cost: 0,
+    owned: 0, kept: 0, power: 0, hard: 0, expensive: 0, score: 0, mask: 0n, indices: [],
+  };
+  for (const id of requiredIds) base = add(base, roster[byId.get(id).index], ctx);
+  if (base.slots > limit) return [];
+  layers[base.slots].push(base);
+  const compare = (a, b) => b.score - a.score || b.active - a.active || a.cost - b.cost;
+  for (let slots = base.slots; slots < limit; slots++) {
+    const width = stage === "unlock" ? (ctx.goal === 5 ? 425 : 250) : 145;
+    const current = layers[slots].sort(compare).slice(0, width);
+    const seen = [null, new Set(), new Set()];
+    for (const state of current) {
+      for (const hero of pool) {
+        const heroMask = masks[hero.index];
+        if (slots + hero.slots > limit || (state.mask & heroMask)) continue;
+        if ((heroMask & akaliMask) && (state.mask & akaliMask)) continue;
+        const mask = state.mask | heroMask;
+        if (seen[hero.slots].has(mask)) continue;
+        seen[hero.slots].add(mask);
+        layers[slots + hero.slots].push(add(state, hero, ctx));
+      }
+    }
+    layers[slots] = [];
+  }
+  const output = layers[limit].sort(compare);
+  return selectBoards(output, stage, ctx.goal, state => {
+    const members = state.indices.map(index => roster[index]);
+    return {
+      ids: members.sort((a, b) => b.cost - a.cost || a.index - b.index).map(hero => hero.id),
+      enabled: names.flatMap((name, index) => state.counts[index] >= thresholds[index]
+        ? [{ name, count: state.counts[index], minimum: thresholds[index], units: members.filter(hero =>
+          hero.contributions.some(([trait]) => trait === index)).map(hero => hero.id) }] : []),
+      unique: [...new Set(members.flatMap(hero => hero.traits.filter(name => !traitIndex.has(name))))],
+      active: state.active,
+      collab: state.counts[collab],
+      population: state.slots,
+      cost: state.cost,
+      stars: Object.fromEntries(members.map(hero => [hero.id, hero.stars])),
+      guests: guest,
+      goldCards: members.filter(hero => hero.cost >= 4 && !hero.owned).length,
+      extraLocks: members.filter(hero => hero.locked && !hero.owned && hero.id !== SONA && hero.id !== SMEECH).map(hero => hero.id),
+    };
+  });
+}
+
+function solve(raw) {
+  const options = {
+    selected: [], owned: [], blocked: [], otherUnlocks: false,
+    opening: 7, ending: 10, guest: "", stars: {}, emblem: "", emblemHolder: "", unlockCollab: 3,
+    ...raw,
+  };
+  const open = search(options, { stage: "open", limit: options.opening });
+  const unlock = search(options, { stage: "unlock", limit: 9, previous: open[0]?.ids });
+  return { open, unlock, end: finish(options, unlock[0]?.ids) };
+}
+
+function finish(options, previous) {
+  return search(options, {
+    stage: "end", limit: options.ending,
+    previous, guest: options.guest,
+    requiredIds: [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])],
+  });
 }
 
 
@@ -1499,9 +1876,7 @@ function optionsFromInputs() {
   const stars = Object.fromEntries(split($("stars").value).map(token => {
     const match = token.normalize("NFKC").match(/^(.+?)[=:]?([1-4])星?$/);
     const hero = match && byName(match[1]);
-    const hasKda = hero && (hero.traits.includes("K/DA") || (hero.id === SONA && guest === "K/DA")
-      || (hero.id === emblemHolder && emblem === "K/DA"));
-    if (!hasKda) throw Error("K/DA 星级请用「蕾欧娜2」这类格式。");
+    if (!hero) throw Error("弈子星级请用「蕾欧娜2、娑娜2」这类格式。");
     return [hero.id, Number(match[2])];
   }));
   return {
@@ -1564,13 +1939,15 @@ function unitCard(id, board, previous) {
   unit.dataset.collab = ensemble;
   const art = el("div", "unit-art");
   art.append(portrait(hero), el("span", "coin", hero.cost));
+  const stars = board.stars?.[id] ?? 1;
+  if (stars > 1) art.append(el("span", "unit-stars", stars + "★"));
   if (ensemble) art.append(el("span", "marker", "合奏"));
   else if (previous.length && !previous.includes(id)) art.append(el("span", "marker add", "补"));
   const identity = el("span", "unit-name", display(hero));
   const detail = [...hero.traits];
   if (id === SONA && board.guests) detail.push(board.guests + "客串");
   if (resultOptions.emblemHolder === id) detail.push(resultOptions.emblem + "纹章");
-  unit.title = [hero.name, ...detail].join(" · ");
+  unit.title = [hero.name, stars + "星", ...detail].join(" · ");
   unit.append(art, identity);
   return unit;
 }
@@ -1630,7 +2007,8 @@ function gearSet(set) {
     list.append(row);
   }
   card.append(head, list);
-  if (set.alternatives.length) card.append(el("p", "gear-alternatives", "可替换 · " + set.alternatives.join("、")));
+  const alternatives = set.alternatives.filter(item => !set.items.includes(item));
+  if (alternatives.length) card.append(el("p", "gear-alternatives", "可替换 · " + alternatives.join("、")));
   card.append(el("p", "gear-detail", set.detail));
   return card;
 }
@@ -1639,13 +2017,20 @@ function combatPanel(stage, board) {
   const report = analyzeLineup(stage, board);
   const panel = el("section", "combat-panel");
   const heading = el("div", "combat-heading");
-  heading.append(el("h4", "", "阵容分析"), el("span", "", "同阶段估算"));
+  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? "5 费全二星 · " + report.fiveStarCount + " 张" : "同阶段估算"));
+  const overall = el("div", "combat-overall");
+  const total = el("div");
+  total.append(el("strong", "", report.overall), el("small", "", " / 100"));
+  const overallCopy = el("div");
+  overallCopy.append(el("strong", "", stage === "end" ? "大成综合分" : "综合分"),
+    el("p", "", "羁绊增益 +" + report.traitsDelta + " · 功能覆盖 +" + report.utility));
+  overall.append(total, overallCopy);
   const scores = el("div", "combat-scores");
   scores.append(scoreTile("前排坦度", report.front, report.frontEvidence, "front"),
     scoreTile("后排输出", report.back, report.backEvidence, "back"));
   const advice = el("div", "combat-advice");
   advice.append(el("strong", "", "整体建议"), ...report.suggestions.map(line => el("p", "", line)));
-  panel.append(heading, scores, advice);
+  panel.append(heading, overall, scores, advice, utilityCoverage(report));
   if (report.orders.length) panel.append(gearStep(report.orders[0], true));
   const details = el("details", "gear-details");
   details.append(el("summary", "", "查看合成顺序和完整出装"));
@@ -1658,8 +2043,59 @@ function combatPanel(stage, board) {
   const sets = el("div", "gear-sets");
   sets.append(...report.gear.map(set => gearSet(set)));
   details.append(sets);
-  panel.append(details);
+  panel.append(details, unitRatingDetails(report.reference));
   return panel;
+}
+
+function utilityCoverage(report) {
+  const group = el("div", "utility-section");
+  const head = el("div", "utility-head");
+  head.append(el("h5", "", "功能覆盖"), el("span", "", "物理约 " + report.physicalShare + "% · 法系约 " + (100 - report.physicalShare) + "%"));
+  const list = el("ul", "utility-list");
+  for (const id of ["armor","magic","reduce","wound"]) {
+    const value = report.coverage.find(row => row.id === id);
+    const item = el("li", "utility-item");
+    const text = el("div");
+    const source = value.source?.label ?? (value.source ? display(value.source) + "自带" : "");
+    const badge = value.equip ? "建议合成" : source ? "阵容自带" : value.desired ? "待补" : "低优先";
+    const label = el("div", "utility-label");
+    label.append(el("strong", "", value.label), el("span", "", badge));
+    text.append(label);
+    if (value.equip) {
+      const info = el("p", "", value.equip.item + " · " + display(byId.get(value.equip.hero)));
+      item.append(gearIcon(gearByName.get(value.equip.item)));
+      text.append(info);
+      if (source) text.append(el("p", "", "已有 " + source));
+    } else {
+      text.append(el("p", "", source || (value.desired ? "暂无合适携带位" : "对应输出占比较低")));
+    }
+    item.append(text);
+    list.append(item);
+  }
+  group.append(head, list);
+  return group;
+}
+
+function unitRatingDetails(units) {
+  const details = el("details", "gear-details rating-details");
+  details.append(el("summary", "", "查看核心弈子同费名次"));
+  const list = el("ul", "unit-rating-list");
+  for (const unit of units) {
+    const row = el("li");
+    const star = unit.stars - 1;
+    const hp = unit.hp[Math.min(star, unit.hp.length - 1)];
+    const ad = unit.ad[Math.min(star, unit.ad.length - 1)];
+    const stats = unit.tank ? hp + " 生命 · " + unit.armor + " 护甲 / " + unit.resist + " 魔抗"
+      : unit.physical ? ad + " 攻击 · " + unit.speed.toFixed(2) + " 攻速"
+        : "法力 " + unit.startMana + "/" + unit.maxMana + " · " + unit.speed.toFixed(2) + " 攻速";
+    row.append(el("strong", "", display(unit) + " · " + unit.cost + "费 " + unit.stars + "★"),
+      el("span", "", stats),
+      el("span", "", (unit.tank ? "同费坦克" : "同费输出") + " · 属性 " + unit.statsRank + "/" + unit.size
+        + " · 模拟 " + unit.skillRank + "/" + unit.size));
+    list.append(row);
+  }
+  details.append(list, el("p", "gear-detail", "名次按同费用同职责比较，属性栏显示当前推演星级的数据。模拟参照统一使用二星裸装。"));
+  return details;
 }
 
 function lineup(stage, board, previous = []) {
@@ -1710,7 +2146,7 @@ function lineup(stage, board, previous = []) {
   }
   const aux = el("div", "board-footer");
   const text = title[stage] + "｜" + board.population + "人口 · " + board.active + "羁绊\n"
-    + board.ids.map(id => byId.get(id).name).join("、") + "\n"
+    + board.ids.map(id => byId.get(id).name + (board.stars[id] > 1 ? board.stars[id] + "★" : "")).join("、") + "\n"
     + board.enabled.map(trait => trait.count + trait.name).join(" · ");
   const copyFallback = el("textarea", "copy-fallback");
   copyFallback.rows = 3;
@@ -1745,7 +2181,8 @@ function alternatives(parent, stage, candidateList, previous = []) {
   for (let index = 1; index < candidateList.length; index++) {
     const board = candidateList[index];
     const alternative = el("details", "alternative");
-    const summary = el("summary", "", "备选 " + index + " · " + board.active + " 羁绊 · " + board.cost + " 金");
+    const summary = el("summary", "", "备选 " + index + " · " + board.overall.toFixed(1) + " 分 · "
+      + board.active + " 羁绊 · " + board.cost + " 金");
     alternative.append(summary, lineup(stage, board, previous));
     parent.append(alternative);
   }
@@ -1789,7 +2226,8 @@ function renderPlan() {
     switcher.id = "unlock-options";
     result.unlock.forEach((board,index) => {
       const name = index === 0 ? "推荐" : "备选 " + index;
-      const choice = btn("variant", name + " · " + board.cost + " 金", () => chooseUnlock(index));
+      const choice = btn("variant", name + " · " + board.overall.toFixed(1) + " 分", () => chooseUnlock(index));
+      choice.title = board.cost + " 金 · " + board.active + " 个非单人羁绊";
       choice.setAttribute("aria-pressed", String(routeChoice === index));
       switcher.append(choice);
     });

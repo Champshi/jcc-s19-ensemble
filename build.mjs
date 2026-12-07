@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const image = path => "data:image/webp;base64," + readFileSync(new URL(path, import.meta.url)).toString("base64");
-const script = ["data.mjs", "search-data.mjs", "combat-data.mjs", "solver.mjs", "analysis.mjs", "app.mjs"]
+const script = ["data.mjs", "search-data.mjs", "combat-data.mjs", "combat-stats.mjs", "combat-model.mjs", "analysis.mjs", "solver.mjs", "app.mjs"]
   .map(path => read(path).replace(/^import .*?;\r?\n/gm, "").replace(/^export /gm, ""))
   .join("\n");
 const css = read("style.css")
