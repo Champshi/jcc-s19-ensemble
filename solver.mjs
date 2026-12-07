@@ -67,7 +67,7 @@ function add(state, hero, ctx) {
   } else if (ctx.stage === "unlock") {
     score = (active >= 9 ? 40 : 0) + active * (slots === ctx.limit ? .75 : 5)
       + progress * (slots === ctx.limit ? .25 : 2)
-      + (ensemble >= 3 ? 6 : ensemble * 1.05) + jazzTier * .8 + owned * 1.8
+      + Math.min(ensemble, ctx.goal) * (ctx.goal === 5 ? 4 : 2) + jazzTier * .8 + owned * 1.8
       + kept * .8 + front * .45 - cost * .37 - hard * 1.8 - expensive * .9;
   } else {
     score = active * 2.8 + progress * .6 + jazzTier * 2.5
@@ -82,9 +82,14 @@ function add(state, hero, ctx) {
   };
 }
 
-function selectBoards(ranked, stage, limit) {
-  const eligible = stage === "unlock" && ranked.some(state => state.active >= 9)
-    ? ranked.filter(state => state.active >= 9) : ranked;
+function selectBoards(ranked, stage, goal, limit) {
+  let eligible = ranked;
+  if (stage === "unlock" && ranked.some(state => state.active >= 9)) {
+    eligible = ranked.filter(state => state.active >= 9);
+  }
+  if (stage === "unlock" && eligible.some(state => state.counts[collab] >= goal)) {
+    eligible = eligible.filter(state => state.counts[collab] >= goal);
+  }
   const boards = [];
   for (const state of eligible) {
     if (boards.some(board => board.mask === state.mask)) continue;
@@ -102,7 +107,7 @@ function selectBoards(ranked, stage, limit) {
 function search(options, { stage, limit, previous = [], guest = "", requiredIds = [] }) {
   const roster = prepare(options, guest);
   const blocked = new Set(options.blocked);
-  const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds) };
+  const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds), goal: options.unlockCollab };
   const ownedAkali = akali.find(hero => options.owned.includes(hero.id))?.id;
   const pool = roster.filter(hero => {
     if (ctx.required.has(hero.id)) return false;
@@ -122,7 +127,8 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
   layers[base.slots].push(base);
   const compare = (a, b) => b.score - a.score || b.active - a.active || a.cost - b.cost;
   for (let slots = base.slots; slots < limit; slots++) {
-    const current = layers[slots].sort(compare).slice(0, stage === "unlock" ? 250 : 145);
+    const width = stage === "unlock" ? (ctx.goal === 5 ? 425 : 250) : 145;
+    const current = layers[slots].sort(compare).slice(0, width);
     const seen = [null, new Set(), new Set()];
     for (const state of current) {
       for (const hero of pool) {
@@ -138,7 +144,7 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
     layers[slots] = [];
   }
   const output = layers[limit].sort(compare);
-  return selectBoards(output, stage, 3).map(state => {
+  return selectBoards(output, stage, ctx.goal, 3).map(state => {
     const members = state.indices.map(index => roster[index]);
     return {
       ids: members.sort((a, b) => b.cost - a.cost || a.index - b.index).map(hero => hero.id),
@@ -160,15 +166,18 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
 export function solve(raw) {
   const options = {
     selected: [], owned: [], blocked: [], otherUnlocks: false,
-    opening: 7, ending: 10, guest: "", stars: {}, emblem: "", emblemHolder: "",
+    opening: 7, ending: 10, guest: "", stars: {}, emblem: "", emblemHolder: "", unlockCollab: 3,
     ...raw,
   };
   const open = search(options, { stage: "open", limit: options.opening });
   const unlock = search(options, { stage: "unlock", limit: 9, previous: open[0]?.ids });
-  const encore = search(options, {
+  return { open, unlock, end: finish(options, unlock[0]?.ids) };
+}
+
+export function finish(options, previous) {
+  return search(options, {
     stage: "end", limit: options.ending,
-    previous: unlock[0]?.ids, guest: options.guest,
+    previous, guest: options.guest,
     requiredIds: [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])],
   });
-  return { open, unlock, end: encore };
 }

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101715">
+  <meta name="description" content="金铲铲 S19 合奏十七阵容搭配器。选本局合奏弈子，找九级解锁史密奇阵容和十级琴女变阵。">
+  <title>合奏十七 · 金铲铲 S19 阵容搭配器</title>
+  <link rel="icon" href="data:,♫">
+  <!-- STYLE -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">♫</span><span>合奏十七</span></a>
+      <div class="nav-end"><span class="season">S19 <span>19.1</span></span><a class="nav-link" href="#rules">规则</a></div>
+    </div>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">金铲铲之战 · 棱彩音乐盛典</p>
+        <h1 id="title">合奏<span>十七</span></h1>
+        <p class="hero-line">九级解锁史密奇，十级换上琴女。</p>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section id="picker" class="panel picker" aria-labelledby="picker-title">
+        <div class="panel-heading">
+          <div><h2 id="picker-title">本局合奏弈子</h2><p>按局内合奏羁绊名单点选。娑娜固定加入大成盘。</p></div>
+          <span id="count" class="tally">0 已选</span>
+        </div>
+        <div class="selection">
+          <div id="picks" class="picks" aria-label="本局已选"></div>
+          <div class="picker-actions">
+            <button type="button" id="example" class="quiet">试算示例</button>
+            <button type="button" id="reset" class="quiet">清空</button>
+          </div>
+        </div>
+        <div class="search-bar">
+          <label class="searchbox">
+            <span class="glass" aria-hidden="true"></span>
+            <input type="search" id="search" aria-label="搜索弈子" placeholder="棋子名 / 简称 / 拼音，如 bd、死歌" autocomplete="off" spellcheck="false">
+          </label>
+          <button type="button" id="paste-toggle" class="secondary" aria-expanded="false" aria-controls="paste-panel">批量选</button>
+        </div>
+        <div id="paste-panel" class="paste-panel" hidden>
+          <label for="paste">粘贴合奏名单</label>
+          <textarea id="paste" rows="2" placeholder="例如 凯隐、塔里克、烈娜塔、巴德、希瓦娜"></textarea>
+          <button id="paste-add" type="button" class="secondary">加入名单</button>
+        </div>
+        <div class="cost-filters" id="filters" aria-label="按费用筛选"></div>
+        <div id="roster" class="roster" aria-label="弈子图鉴"></div>
+        <div id="suggestions" class="suggestions" hidden></div>
+        <div class="setup">
+          <div class="setup-line"><span id="collab-goal">九级合奏目标</span>
+            <div class="segmented" role="group" aria-labelledby="collab-goal">
+              <button type="button" data-goal="3" aria-pressed="true">3 合奏</button>
+              <button type="button" data-goal="5" aria-pressed="false">5 合奏</button>
+            </div>
+          </div>
+          <details id="advanced" class="advanced">
+            <summary>对局设置</summary>
+            <div class="form-grid">
+              <label>过渡人口<select id="opening"><option>6</option><option selected>7</option><option>8</option></select></label>
+              <label>大成人口<select id="ending"><option selected>10</option><option>11</option></select></label>
+              <label class="wide">可用 / 已解锁弈子<input id="owned" placeholder="例如 巴德、弗拉基米尔、洛"></label>
+              <label class="wide">排除弈子<input id="blocked" placeholder="例如 梅尔、加里奥"></label>
+              <label>已有纹章<select id="emblem"><option value="">无纹章</option></select></label>
+              <label>纹章携带者<select id="emblem-holder" disabled><option value="">选择弈子</option></select></label>
+              <label>琴女客串<select id="guest"><option value="">仅基础羁绊</option></select></label>
+              <label>K/DA 星级<input id="stars" placeholder="如 蕾欧娜2"></label>
+              <label class="wide check"><input type="checkbox" id="other">可推荐需额外解锁的弈子</label>
+            </div>
+          </details>
+        </div>
+        <p id="input-error" class="error" role="alert" hidden></p>
+        <div class="action-bar">
+          <span id="action-status">先选本局弈子</span>
+          <button type="button" id="compute" class="primary">计算阵容</button>
+        </div>
+      </section>
+
+      <section id="plan" class="plan" aria-labelledby="plan-title">
+        <div class="plan-heading"><h2 id="plan-title">阵容路线</h2><span id="status" role="status">等待选牌</span></div>
+        <nav class="route" aria-label="阵容阶段">
+          <button type="button" data-jump="open" disabled><span id="open-level">7</span><strong>合奏过渡</strong></button>
+          <button type="button" data-jump="unlock" disabled><span>9</span><strong>解锁史密奇</strong></button>
+          <button type="button" data-jump="end" disabled><span id="end-level">10</span><strong>琴女大成</strong></button>
+        </nav>
+        <div id="results">
+          <div class="empty-route panel">
+            <div><span class="preview-face smeech-face" aria-hidden="true"></span><div><strong>九级解锁史密奇</strong><p>目标为 9 个非单人羁绊</p></div></div>
+            <div><span class="preview-face sona-face" aria-hidden="true"></span><div><strong>十级琴女大成</strong><p>累计 20 次「灵光一闪」后搜娑娜</p></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <details class="panel rules" id="rules">
+      <summary>规则与来源</summary>
+      <div class="rules-body">
+        <ul>
+          <li>合奏达到 3 人开始累计「灵光一闪」。史密奇要求 9 级并激活至少 9 个非单人羁绊。已激活的合奏、心之钢和 R&amp;B 可计入。</li>
+          <li>羁绊旁的数字为本盘贡献数。K/DA 按星级合计，未填写时按 1 星。客串只参与大成计算，局内可选项以实际对局为准。</li>
+          <li>纳什男爵占 2 个位置。11 人口需要额外人口来源。金币为购买名单中每张棋子各一次的总价。</li>
+          <li>合奏补全来自 19.1 的公开组合表。九级先看达标与搜牌成本，大成兼顾合奏、爵士、前排及高费核心。有限搜索给出候选，实战质量由你决定。</li>
+        </ul>
+        <div class="sources">
+          <a href="https://xhslink.cn/o/3Q9NFb5Jzcs" target="_blank" rel="noopener">打谷叮的参考帖</a>
+          <a href="https://www.littlebuddybot.com/zh/19.1/collab-groups/" target="_blank" rel="noopener">19.1 合奏组合</a>
+          <a href="https://tactics.tools/zh/info/set-update" target="_blank" rel="noopener">弈子图鉴与头像</a>
+          <a href="https://jcc.np5.top/tools/s19-smeech" target="_blank" rel="noopener">金铲铲数据校对</a>
+        </div>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap footer">
+    <div>合奏十七 · 玩家自制工具 <a href="./index.html" download="合奏十七.html">下载离线版</a><a href="https://github.com/Champshi/jcc-s19-ensemble">GitHub</a></div>
+    <small>弈子图像归 Riot Games 及相应权利人所有。本工具为非商业玩家项目，与 Riot Games 无关联。<a href="https://www.riotgames.com/en/legal">Riot 玩家创作政策</a></small>
+  </footer>
+  <noscript><p class="noscript">当前浏览器未运行 JavaScript，请在系统浏览器打开网页或离线版 HTML。</p></noscript>
+  <!-- SCRIPT -->
+</body>
+</html>
