@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111119">
+  <meta name="description" content="输入金铲铲之战 S19 本局合奏弈子，计算三合奏过渡、九级史密奇解锁与十级琴女大成阵容。">
+  <title>合奏十七 · S19 阵容搭配器</title>
+  <link rel="icon" href="data:,♫">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="合奏十七首页"><span class="brand-icon" aria-hidden="true">♫</span>合奏十七</a>
+      <div class="nav-end"><span class="version"><i></i>S19 · 19.1</span><a class="nav-link" href="#rules">规则与数据</a></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> 金铲铲之战 · 棱彩音乐盛典</div>
+        <h1 id="title">合奏<span>十七</span></h1>
+        <p>按本局合奏弈子，拆解三合奏过渡、<br class="mobile-break">九级解锁史密奇和十级琴女大成。</p>
+      </div>
+      <div class="album" aria-hidden="true">
+        <div class="album-lines"></div>
+        <div class="vinyl"><div class="vinyl-label"><span>SEASON</span><strong>19</strong><span>COLLAB</span></div></div>
+        <div class="beats"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel input-panel" aria-labelledby="input-title">
+        <div class="section-head">
+          <div>
+            <h2 id="input-title">本局合奏</h2>
+            <p>点选场上显示的合奏弈子。</p>
+          </div>
+          <span class="count" id="count">0 / 7</span>
+        </div>
+        <div class="picks" id="picks" aria-label="本局选择"></div>
+        <div class="pick-actions"><button type="button" id="example" class="text-button">载入示例</button><button type="button" id="reset" class="text-button subdued">清空选择</button></div>
+        <div class="selector">
+          <label class="search-shell"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="搜索弈子或羁绊" placeholder="搜索弈子、简称或羁绊"></label>
+          <div class="filters" id="filters" aria-label="按费用筛选"></div>
+          <div class="roster" id="roster" aria-label="弈子列表"></div>
+        </div>
+        <details class="advanced" id="advanced">
+          <summary>对局设置</summary>
+          <div class="advanced-content">
+            <div class="field-row">
+              <label>过渡人口<select id="opening"><option>6</option><option selected>7</option><option>8</option></select></label>
+              <label>大成人口<select id="ending"><option selected>10</option><option>11</option></select></label>
+            </div>
+            <label>可用 / 已解锁弈子
+              <input id="owned" placeholder="例如 巴德、蕾欧娜、洛">
+            </label>
+            <label>排除弈子
+              <input id="blocked" placeholder="例如 梅尔、加里奥">
+            </label>
+            <div class="field-row">
+              <label>纹章<select id="emblem"><option value="">无纹章</option></select></label>
+              <label>纹章携带者<select id="emblem-holder" disabled><option value="">选择弈子</option></select></label>
+            </div>
+            <label>琴女客串<select id="guest"><option value="">按基础羁绊计算</option></select></label>
+            <label>K/DA 星级
+              <input id="stars" placeholder="例如 妮蔻2、蕾欧娜2">
+            </label>
+            <label class="checkbox"><input type="checkbox" id="other">允许推荐其他尚未解锁的弈子</label>
+          </div>
+        </details>
+        <p class="input-error" id="input-error" role="alert" hidden></p>
+        <button type="button" id="compute" class="compute">计算阵容</button>
+        <p class="input-note">娑娜固定拥有合奏，10 级大成时自动加入。<span id="sample-note"></span></p>
+      </aside>
+
+      <section class="result-area" aria-labelledby="result-title">
+        <div class="result-head">
+          <h2 id="result-title">阵容方案</h2>
+          <span class="result-status" id="status" role="status"></span>
+        </div>
+        <nav class="stages" aria-label="阵容阶段">
+          <button type="button" data-stage="open" aria-pressed="false"><span class="stage-level" id="open-level">7</span><span><strong>合奏过渡</strong><small>累积灵光一闪</small></span></button>
+          <button type="button" data-stage="unlock" aria-pressed="true"><span class="stage-level">9</span><span><strong>解锁史密奇</strong><small>9 个非单人羁绊</small></span></button>
+          <button type="button" data-stage="end" aria-pressed="false"><span class="stage-level" id="end-level">10</span><span><strong>琴女大成</strong><small>双 7 费上场</small></span></button>
+        </nav>
+        <div id="results" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <details class="panel rules" id="rules">
+      <summary>规则与数据</summary>
+      <div class="rules-body">
+        <ul>
+          <li>用 3 合奏起步，在玩家对战中累计 20 次「灵光一闪」。到 10 级且进度达标后，娑娜进入可搜牌池。</li>
+          <li>史密奇需要到 9 级并激活至少 9 个非单人羁绊。合奏生效时计入。心之钢、R&amp;B 的首档只需 1 人，但属于多人羁绊。专属羁绊单列。</li>
+          <li>K/DA 按总星级计算，未填星级时按 1 星。客串按手动输入参与大成计算，请以局内可选项为准。纳什男爵占 2 人口，11 人口需要额外人口来源。</li>
+          <li>方案采用有限搜索。解锁优先达标和容易凑齐，大成兼顾爵士、前排和高费质量。费用是购买每张一星卡一次的金币合计。</li>
+        </ul>
+        <div class="sources">
+          <a href="https://www.taptap.cn/moment/877554340288528895" target="_blank" rel="noopener">官方版本公告</a>
+          <a href="https://tactics.tools/zh/info/set-update" target="_blank" rel="noopener">赛季弈子与规则</a>
+          <a href="https://jcc.np5.top/tools/s19-smeech" target="_blank" rel="noopener">金铲铲资料校对</a>
+          <a href="https://www.18183.com/gonglue/202612/7vmf77m8.html" target="_blank" rel="noopener">合奏十七攻略</a>
+        </div>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap footer"><span>合奏十七 · S19 阵容搭配器</span><a href="https://github.com/Champshi/jcc-s19-ensemble">GitHub 源码</a></footer>
+  <noscript>请启用 JavaScript 以计算阵容。</noscript>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
