@@ -28,6 +28,7 @@ const step = (value, tiers) => tiers.reduce((current, [threshold, effect]) => va
 const ratio = (value, target) => 10 * (1 - Math.exp(-Math.max(0, value) / target * 1.15));
 
 export function plannedStars(hero, stage, options) {
+  if (options.arrivalStars?.[hero.id] != null) return options.arrivalStars[hero.id];
   const stars = options.stars?.[hero.id] ?? 1;
   return stage === "end" && hero.cost === 5 ? Math.max(2, stars) : stars;
 }

@@ -1,7 +1,7 @@
 import { byId, EXAMPLE, heroes, traits, SONA, SMEECH } from "./data.mjs";
 import { pinyin, groups } from "./search-data.mjs";
 import { equipment } from "./combat-data.mjs";
-import { solve, finish } from "./solver.mjs";
+import { solve, finish, rebuildLineups } from "./solver.mjs";
 import { analyzeLineup } from "./analysis.mjs";
 
 const $ = id => document.getElementById(id);
@@ -44,6 +44,10 @@ let timer;
 let suggested = [];
 let displayed = [];
 const selectedMatch = new Map();
+const arrivals = new Map();
+let rebuildTimer;
+let rebuildContext;
+let rebuilt;
 
 function el(tag, cls, value) {
   const node = document.createElement(tag);
@@ -85,6 +89,11 @@ function clearResult() {
 function updateSelection(ids, isSample = false) {
   picked = [...new Set(ids)].slice(0, MAX);
   sample = isSample;
+  if (!picked.length || isSample) {
+    arrivals.clear();
+    $("rebuild-search").value = "";
+    renderRebuildRoster();
+  }
   clearResult();
   renderPicks();
   renderRoster();
@@ -414,7 +423,10 @@ function combatPanel(stage, board) {
   const report = analyzeLineup(stage, board);
   const panel = el("section", "combat-panel");
   const heading = el("div", "combat-heading");
-  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? "5 费全二星 · " + report.fiveStarCount + " 张" : "同阶段估算"));
+  const fiveFees = board.ids.filter(id => byId.get(id).cost === 5).length;
+  const projection = fiveFees && fiveFees === report.fiveStarCount ? "5 费全二星 · " + fiveFees + " 张"
+    : "5 费二星 · " + report.fiveStarCount + " / " + fiveFees + " 张";
+  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? projection : "同阶段估算"));
   const overall = el("div", "combat-overall");
   const total = el("div");
   total.append(el("strong", "", report.overall), el("small", "", " / 100"));
@@ -575,14 +587,20 @@ function section(stage, level, detail, face = "") {
 }
 
 function alternatives(parent, stage, candidateList, previous = []) {
+  const extra = el("details", "alternative more-alternatives");
+  if (candidateList.length > 3) extra.append(el("summary", "", "更多备选 · " + (candidateList.length - 3) + " 套"));
   for (let index = 1; index < candidateList.length; index++) {
     const board = candidateList[index];
     const alternative = el("details", "alternative");
     const summary = el("summary", "", "备选 " + index + " · " + board.overall.toFixed(1) + " 分 · "
       + board.active + " 羁绊 · " + board.cost + " 金");
-    alternative.append(summary, lineup(stage, board, previous));
-    parent.append(alternative);
+    alternative.append(summary);
+    alternative.addEventListener("toggle", () => {
+      if (alternative.open && alternative.children.length === 1) alternative.append(lineup(stage, board, previous));
+    });
+    (index < 3 ? parent : extra).append(alternative);
   }
+  if (candidateList.length > 3) parent.append(extra);
 }
 
 function chooseUnlock(index) {
@@ -602,6 +620,7 @@ function renderPlan() {
   $("action-status").textContent = running ? "搜索羁绊组合中…" : result ? "阵容已生成" : picked.length
     ? (sample ? "示例 · " : "") + picked.length + " 名合奏弈子" : "先选本局弈子";
   for (const nav of document.querySelectorAll("[data-jump]")) nav.disabled = !result || running;
+  refreshRebuildContext();
   if (!result || running) {
     $("results").replaceChildren(emptyPreview.cloneNode(true));
     return;
@@ -621,13 +640,20 @@ function renderPlan() {
   if (unlock) {
     const switcher = el("div", "variant-list");
     switcher.id = "unlock-options";
+    const more = el("details", "variant-overflow");
+    const otherChoices = el("div", "variant-list");
+    more.open = routeChoice >= 3;
+    if (result.unlock.length > 3) {
+      more.append(el("summary", "", "更多九级方案 · " + (result.unlock.length - 3) + " 套"), otherChoices);
+    }
     result.unlock.forEach((board,index) => {
       const name = index === 0 ? "推荐" : "备选 " + index;
       const choice = btn("variant", name + " · " + board.overall.toFixed(1) + " 分", () => chooseUnlock(index));
       choice.title = board.cost + " 金 · " + board.active + " 个非单人羁绊";
       choice.setAttribute("aria-pressed", String(routeChoice === index));
-      switcher.append(choice);
+      (index < 3 ? switcher : otherChoices).append(choice);
     });
+    if (result.unlock.length > 3) switcher.append(more);
     unlockPanel.append(switcher, lineup("unlock", unlock, result.open[0]?.ids));
   } else unlockPanel.append(el("p", "no-board", "当前可用弈子不足，放宽排除条件后重算。"));
 
@@ -638,6 +664,150 @@ function renderPlan() {
     alternatives(finalPanel, "end", ends, unlock?.ids);
   } else finalPanel.append(el("p", "no-board", "当前可用弈子不足。"));
   $("results").replaceChildren(open, unlockPanel, finalPanel);
+}
+
+function renderRebuildRoster() {
+  const query = normalized($("rebuild-search").value);
+  const cost = Number($("rebuild-cost").value);
+  const focusId = document.activeElement?.dataset.arrival;
+  const matches = lookup.filter(({ hero }) => cost ? hero.cost === cost : hero.cost === 4 || hero.cost === 5)
+    .map(entry => ({ hero: entry.hero, score: matchScore(entry, query) }))
+    .filter(entry => entry.score > 0)
+    .sort((a,b) => b.score - a.score || a.hero.index - b.hero.index);
+  const nodes = matches.map(({ hero }) => {
+    const selected = arrivals.has(hero.id);
+    const node = btn("champion", null, () => {
+      if (selected) arrivals.delete(hero.id);
+      else arrivals.set(hero.id, resultOptions?.stars?.[hero.id] ?? 1);
+      invalidateRebuild();
+      renderRebuildRoster();
+    });
+    node.dataset.cost = hero.cost;
+    node.dataset.arrival = hero.id;
+    node.setAttribute("aria-label", "来牌 " + hero.name + "，" + hero.cost + "费");
+    node.setAttribute("aria-pressed", String(selected));
+    const frame = el("span", "champion-image");
+    frame.append(portrait(hero), el("span", "coin", hero.cost), el("span", "picked-check", "✓"));
+    node.append(frame, el("span", "champion-name", display(hero)));
+    return node;
+  });
+  $("rebuild-roster").replaceChildren(...(nodes.length ? nodes : [el("p", "empty-list", "当前费用没有匹配弈子。")]));
+  if (focusId) nodes.find(node => node.dataset.arrival === focusId)?.focus({ preventScroll: true });
+
+  $("rebuild-picks").replaceChildren(...[...arrivals].map(([id, stars]) => {
+    const hero = byId.get(id);
+    const row = el("div", "arrival-pick");
+    const star = el("select");
+    star.setAttribute("aria-label", hero.name + "实际星级");
+    optionsFor(star, [1, 2, 3, 4].map(level => [level, level + "★"]));
+    star.value = stars;
+    star.addEventListener("change", () => {
+      arrivals.set(id, Number(star.value));
+      invalidateRebuild();
+    });
+    const remove = btn("quiet", "×", () => {
+      arrivals.delete(id);
+      invalidateRebuild();
+      renderRebuildRoster();
+      $("rebuild-search").focus();
+    });
+    remove.setAttribute("aria-label", "移除来牌" + hero.name);
+    row.append(el("strong", "", display(hero)), star, remove);
+    return row;
+  }));
+}
+
+function invalidateRebuild() {
+  clearTimeout(rebuildTimer);
+  rebuilt = undefined;
+  $("rebuild-result").replaceChildren();
+  $("rebuild-run").disabled = !arrivals.size;
+  $("rebuild-message").textContent = arrivals.size ? "按来牌实际星级计算，其余沿用本局设置。" : "点选来牌并确认星级。";
+  $("rebuild-message").classList.remove("failed");
+}
+
+function refreshRebuildContext() {
+  const enabled = Boolean(result) && !running;
+  $("rebuild-empty").hidden = enabled;
+  $("rebuild-controls").hidden = !enabled;
+  if (!enabled) {
+    rebuildContext = undefined;
+    invalidateRebuild();
+    return;
+  }
+  const stage = $("rebuild-stage").value;
+  const candidates = stage === "unlock" ? result.unlock : selectedMatch.get(routeChoice) ?? result.end;
+  if (rebuildContext?.stage === stage && rebuildContext?.candidates === candidates && rebuildContext?.routeChoice === routeChoice) return;
+  rebuildContext = { stage, candidates, routeChoice };
+  const select = $("rebuild-base");
+  select.replaceChildren();
+  optionsFor(select, candidates.length ? candidates.map((board,index) =>
+    [index, "原方案 " + (index + 1) + " · " + board.overall.toFixed(1) + " 分"])
+    : [["", "暂无同阶段基准"]]);
+  if (candidates.length) select.value = stage === "unlock" ? routeChoice : 0;
+  invalidateRebuild();
+}
+
+function showRebuilt(index, focus = false) {
+  const { stage, baseline, boards, newIds } = rebuilt;
+  const panel = $("rebuild-result");
+  const selector = el("div", "rebuild-ranks");
+  selector.setAttribute("role", "group");
+  selector.setAttribute("aria-label", "重构排名");
+  for (const [rank, board] of boards.entries()) {
+    const option = btn("variant", (rank + 1) + " · " + board.overall.toFixed(1) + " 分", () => showRebuilt(rank, true));
+    option.title = board.active + " 个羁绊 · " + board.cost + " 金";
+    option.setAttribute("aria-pressed", String(rank === index));
+    selector.append(option);
+  }
+  const board = boards[index];
+  const original = baseline?.ids ?? [];
+  const entered = board.ids.filter(id => !original.includes(id));
+  const buy = entered.reduce((sum, id) => sum + (newIds.includes(id) || resultOptions.owned.includes(id) ? 0 : byId.get(id).cost), 0);
+  const kept = board.ids.filter(id => original.includes(id)).length;
+  const delta = baseline ? Number((board.overall - baseline.overall).toFixed(1)) : null;
+  const detail = el("section", "rebuild-board");
+  const heading = el("div", "rebuild-board-head");
+  const chips = el("div", "rebuild-deltas");
+  if (delta != null) {
+    chips.append(el("span", "pill " + (delta >= 0 ? "good" : "warn"), "综合分 " + (delta >= 0 ? "+" : "") + delta.toFixed(1)),
+      el("span", "rebuild-chip", "保留 " + kept + " 名"),
+      el("span", "rebuild-chip", "补卡 " + buy + " 金"));
+  }
+  heading.append(el("h3", "", "第 " + (index + 1) + " 名 · " + title[stage]), chips);
+  const newcomers = newIds.filter(id => board.ids.includes(id));
+  const note = el("p", "rebuild-note", newcomers.length ? "来牌上场 · " + namesFor(newcomers) : "这套保留原有组合，来牌留在备战席。");
+  detail.append(heading, note, lineup(stage, board, original));
+  panel.replaceChildren(selector, detail);
+  if (focus) selector.children[index].focus({ preventScroll: true });
+}
+
+function computeRebuild() {
+  if (!rebuildContext || !arrivals.size) return;
+  const { stage, candidates } = rebuildContext;
+  const baseline = candidates[Number($("rebuild-base").value)];
+  const request = {
+    stage, baseline, seeds: candidates, arrivals: Object.fromEntries(arrivals),
+    lock: $("rebuild-lock").value === "locked",
+  };
+  invalidateRebuild();
+  $("rebuild-run").disabled = true;
+  $("rebuild-message").textContent = "正在重构候选阵容…";
+  rebuildTimer = setTimeout(() => {
+    try {
+      const boards = rebuildLineups(resultOptions, request);
+      if (!boards.length) throw Error("当前锁定和排除条件下凑不满人口，请放宽条件重算。");
+      rebuilt = { stage, baseline, boards, newIds: Object.keys(request.arrivals) };
+      const warning = stage === "unlock" && boards[0].active < 9 ? " · 最高仍差 " + (9 - boards[0].active) + " 个解锁羁绊" : "";
+      $("rebuild-message").textContent = "已重构 " + boards.length + " 套方案" + warning;
+      showRebuilt(0);
+    } catch (problem) {
+      $("rebuild-message").textContent = problem.message;
+      $("rebuild-message").classList.add("failed");
+    } finally {
+      $("rebuild-run").disabled = !arrivals.size;
+    }
+  }, 30);
 }
 
 optionsFor($("emblem"), Object.entries(traits).filter(([, value]) => value[1]).map(([name]) => [name, name]));
@@ -693,7 +863,21 @@ for (const node of document.querySelectorAll("[data-jump]")) {
     panel?.scrollIntoView({ block: "start" });
   });
 }
+$("rebuild-stage").addEventListener("change", refreshRebuildContext);
+$("rebuild-base").addEventListener("change", invalidateRebuild);
+$("rebuild-lock").addEventListener("change", invalidateRebuild);
+$("rebuild-cost").addEventListener("change", () => {
+  $("rebuild-roster").scrollTop = 0;
+  renderRebuildRoster();
+});
+$("rebuild-search").addEventListener("input", () => {
+  $("rebuild-roster").scrollTop = 0;
+  renderRebuildRoster();
+});
+$("rebuild-run").addEventListener("click", computeRebuild);
 document.querySelector(".nav-link").addEventListener("click", () => { $("rules").open = true; });
 renderFilters();
 renderPicks();
 renderRoster();
+renderRebuildRoster();
+refreshRebuildContext();

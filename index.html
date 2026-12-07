@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101715">
-  <meta name="description" content="金铲铲 S19 合奏十七阵容搭配器。查九级史密奇解锁、十级琴女变阵、前后排评分和优先合成装备。">
+  <meta name="description" content="金铲铲 S19 合奏十七阵容搭配器。计算九级解锁与十级大成，按到手四费和五费重构前十套阵容。">
   <title>合奏十七 · 金铲铲 S19 阵容搭配器</title>
   <link rel="icon" href="data:,♫">
   <style>
@@ -174,6 +174,32 @@ select:disabled { opacity: .65; }
 .route button:hover:not(:disabled) { border-color: var(--mint); }
 .route span { color: var(--mint); background: #314a38; min-width: 22px; padding: 3px 4px; border-radius: 5px; font: 770 .82rem ui-monospace, monospace; text-align: center; }
 .route strong { font-size: .87rem; white-space: nowrap; }
+.rebuild { margin-bottom: 10px; border-color: #527059; background: #1a2a20; }
+.rebuild > summary { display: flex; align-items: baseline; gap: 8px; padding: 11px 13px; }
+.rebuild > summary strong { color: var(--mint); font-size: .98rem; }
+.rebuild > summary span { margin-left: auto; color: var(--muted); font-size: .84rem; }
+.rebuild > p { border-top: 1px solid var(--stroke); padding: 9px 13px 12px; color: var(--muted); font-size: .87rem; }
+#rebuild-controls { border-top: 1px solid var(--stroke); padding: 10px 12px 12px; }
+.rebuild-form { padding: 0 0 8px; }
+.rebuild-search { display: block; }
+.rebuild-roster { margin-top: 7px; max-height: 143px; min-height: 58px; }
+.rebuild-picks { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; }
+.arrival-pick {
+  display: flex; align-items: center; gap: 5px; padding: 3px 6px; border: 1px solid #596e4c;
+  border-radius: 6px; background: #283829; font-size: .83rem;
+}
+.arrival-pick select { width: auto; min-height: 30px; padding: 2px 3px; font-size: .84rem; color: var(--gold); }
+.arrival-pick button { padding: 0 3px; font-size: 1rem; }
+.rebuild-message { margin: 7px 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.rebuild-message.failed { color: #ffc0ae; }
+.rebuild-ranks { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin: 10px 0 6px; }
+.rebuild-ranks .variant { padding: 5px 2px; white-space: nowrap; }
+.rebuild-board { padding-top: 9px; border-top: 1px solid var(--stroke); }
+.rebuild-board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+.rebuild-board-head h3 { font-size: 1rem; }
+.rebuild-deltas { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.rebuild-chip { border: 1px solid #455c4a; border-radius: 4px; padding: 3px 5px; color: var(--muted); font-size: .79rem; }
+.rebuild-note { color: var(--muted); font-size: .84rem; margin: 4px 0 2px; }
 .empty-route { padding: 16px; display: grid; gap: 11px; min-height: 166px; align-content: center; }
 .empty-route > div { display: flex; gap: 12px; align-items: center; padding: 8px; border: 1px solid #35493c; border-radius: 8px; background: #152019; }
 .empty-route strong { font-size: 1rem; }
@@ -194,6 +220,9 @@ select:disabled { opacity: .65; }
 .variant-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 0; }
 .variant { padding: 5px 7px; border: 1px solid #506556; border-radius: 5px; background: #18261f; font-size: .82rem; color: var(--muted); }
 .variant[aria-pressed=true] { background: #334b39; border-color: #80ae88; color: #eef6ee; font-weight: 700; }
+.variant-overflow { flex: 1 1 100%; }
+.variant-overflow > summary { padding: 4px 2px; font-size: .85rem; color: var(--mint); }
+.variant-overflow > .variant-list { margin: 4px 0 2px; }
 .board-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 9px 0 7px; color: var(--muted); font-size: .88rem; }
 .pill { display: inline-flex; border: 1px solid #567b5c; border-radius: 4px; padding: 3px 6px; font-size: .83rem; font-weight: 740; color: var(--mint); background: #244031; }
 .pill.warn { border-color: #8c7447; color: var(--gold); background: #3a3221; }
@@ -354,6 +383,7 @@ select:disabled { opacity: .65; }
   }
   .searchbox input, .form-grid input, .paste-panel textarea { font-size: 1rem; }
   .champion-name, .unit-name { font-size: .76rem; }
+  .rebuild-ranks { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .unit-rating-list li { grid-template-columns: minmax(90px,.75fr) minmax(0,1fr); }
   .unit-rating-list li span:last-child { grid-column: 1 / -1; }
 }
@@ -448,6 +478,26 @@ select:disabled { opacity: .65; }
           <button type="button" data-jump="unlock" disabled><span>9</span><strong>解锁史密奇</strong></button>
           <button type="button" data-jump="end" disabled><span id="end-level">10</span><strong>琴女大成</strong></button>
         </nav>
+        <details class="panel rebuild" id="rebuild">
+          <summary><strong>临场变阵</strong><span>四费 / 五费来牌</span></summary>
+          <p id="rebuild-empty">先计算本局阵容，或点击「试算示例」。</p>
+          <div id="rebuild-controls" hidden>
+            <div class="form-grid rebuild-form">
+              <label>推演阶段<select id="rebuild-stage"><option value="unlock">九级解锁</option><option value="end">琴女大成</option></select></label>
+              <label>比较基准<select id="rebuild-base"></select></label>
+              <label>来牌安排<select id="rebuild-lock"><option value="locked">必须上场</option><option value="flex">参与比较</option></select></label>
+              <label>来牌费用<select id="rebuild-cost"><option value="0">四费与五费</option><option value="4">只看四费</option><option value="5">只看五费</option></select></label>
+            </div>
+            <label class="searchbox rebuild-search"><span class="glass" aria-hidden="true"></span>
+              <input type="search" id="rebuild-search" aria-label="搜索新到手弈子" placeholder="搜索新到手弈子，如 泽丽、龙女" autocomplete="off" spellcheck="false">
+            </label>
+            <div id="rebuild-roster" class="roster rebuild-roster" aria-label="可选四费与五费"></div>
+            <div id="rebuild-picks" class="rebuild-picks" aria-label="已选来牌与实际星级"></div>
+            <p id="rebuild-message" class="rebuild-message" role="status"></p>
+            <button type="button" id="rebuild-run" class="primary">重构前十套</button>
+            <div id="rebuild-result"></div>
+          </div>
+        </details>
         <div id="results">
           <div class="empty-route panel">
             <div><span class="preview-face smeech-face" aria-hidden="true"></span><div><strong>九级解锁史密奇</strong><p>目标为 9 个非单人羁绊</p></div></div>
@@ -465,6 +515,7 @@ select:disabled { opacity: .65; }
           <li>羁绊旁的数字为本盘贡献数。大成默认所有 5 费达到二星，其他弈子默认一星，弈子星级可手动填写。K/DA 按对应阶段的星级合计。客串只参与大成计算。</li>
           <li>纳什男爵占 2 个位置。11 人口需要额外人口来源。金币为购买名单中每张棋子各一次的总价。</li>
           <li>九级解锁优先满足 9 个羁绊门槛和所选合奏目标，再按综合分排序。同分时优先更容易凑齐的方案。搜索覆盖有限宽度的候选阵容。</li>
+          <li>临场变阵会参考所选阶段的前十套候选，用来牌的实际星级重排。综合分变化以你选的同阶段原方案为基准。购入费用仅算需要补入的弈子，从一星各买一张。</li>
           <li>同费坦克或输出分组内，基础属性百分位占 60%，同费二星裸装模拟名次占 40%，之后应用本盘已点亮的羁绊。模拟名次来自参考阵容，实际羁绊以本盘为准。</li>
           <li>综合分计入前排承伤、远近战输出、控制和功能覆盖。功能栏区分棋子自带效果与推荐装备，推荐装按可分配的装备格估算。星级、站位、实战装备和对手都会影响战斗结果。</li>
         </ul>
@@ -1026,6 +1077,7 @@ const step = (value, tiers) => tiers.reduce((current, [threshold, effect]) => va
 const ratio = (value, target) => 10 * (1 - Math.exp(-Math.max(0, value) / target * 1.15));
 
 function plannedStars(hero, stage, options) {
+  if (options.arrivalStars?.[hero.id] != null) return options.arrivalStars[hero.id];
   const stars = options.stars?.[hero.id] ?? 1;
   return stage === "end" && hero.cost === 5 ? Math.max(2, stars) : stars;
 }
@@ -1419,6 +1471,7 @@ const nativeTraits = heroes.map(hero => hero.traits.filter(name => traitIndex.ha
 const masks = heroes.map((_, index) => 1n << BigInt(index));
 const akali = heroes.filter(hero => hero.name.startsWith("阿卡丽（"));
 const akaliMask = akali.reduce((mask, hero) => mask | masks[hero.index], 0n);
+const MAX_LINEUPS = 10;
 
 function prepare(options, stage, guest = "") {
   const selected = new Set(options.selected);
@@ -1490,13 +1543,14 @@ function add(state, hero, ctx) {
   };
 }
 
-function selectBoards(ranked, stage, goal, toBoard) {
+function selectBoards(ranked, stage, goal, maxResults, toBoard) {
   let eligible = ranked;
-  if (stage === "unlock" && ranked.some(state => state.active >= 9)) {
-    eligible = ranked.filter(state => state.active >= 9);
-  }
-  if (stage === "unlock" && eligible.some(state => state.counts[collab] >= goal)) {
-    eligible = eligible.filter(state => state.counts[collab] >= goal);
+  if (stage === "unlock") {
+    const target = ranked.reduce((best, state) => Math.max(best, Math.min(state.active, 9)), 0);
+    eligible = ranked.filter(state => state.active >= target);
+    if (eligible.some(state => state.counts[collab] >= goal)) {
+      eligible = eligible.filter(state => state.counts[collab] >= goal);
+    }
   }
   const scored = [];
   const seen = new Set();
@@ -1514,20 +1568,18 @@ function selectBoards(ranked, stage, goal, toBoard) {
   }
   scored.sort((a,b) => b.board.overall - a.board.overall
     || b.transition - a.transition || a.state.cost - b.state.cost);
-  const chosen = [];
-  for (const choice of scored) {
-    if (chosen.some(other => choice.state.indices.filter(index => !(other.state.mask & masks[index])).length < 2)) continue;
-    chosen.push(choice);
-    if (chosen.length === 3) return chosen.map(option => option.board);
+  if (stage === "open") {
+    const distinct = [];
+    for (const choice of scored) {
+      if (distinct.some(other => choice.state.indices.filter(index => !(other.state.mask & masks[index])).length < 2)) continue;
+      distinct.push(choice);
+      if (distinct.length === maxResults) return distinct.map(option => option.board);
+    }
   }
-  for (const choice of scored) {
-    if (!chosen.includes(choice)) chosen.push(choice);
-    if (chosen.length === 3) break;
-  }
-  return scored.filter(option => chosen.includes(option)).map(option => option.board);
+  return scored.slice(0, maxResults).map(option => option.board);
 }
 
-function search(options, { stage, limit, previous = [], guest = "", requiredIds = [] }) {
+function search(options, { stage, limit, previous = [], guest = "", requiredIds = [], seeds = [] }) {
   const roster = prepare(options, stage, guest);
   const blocked = new Set(options.blocked);
   const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds), goal: options.unlockCollab };
@@ -1548,10 +1600,30 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
   for (const id of requiredIds) base = add(base, roster[byId.get(id).index], ctx);
   if (base.slots > limit) return [];
   layers[base.slots].push(base);
+  if (seeds.length) {
+    const available = new Map(pool.map(hero => [hero.id, hero]));
+    for (const lineup of seeds) {
+      let seed = base;
+      for (const id of lineup.ids) {
+        const hero = available.get(id);
+        if (!hero || seed.slots + hero.slots > limit - 1) continue;
+        if ((masks[hero.index] & akaliMask) && (seed.mask & akaliMask)) continue;
+        seed = add(seed, hero, ctx);
+      }
+      if (seed.mask !== base.mask) layers[seed.slots].push(seed);
+    }
+  }
   const compare = (a, b) => b.score - a.score || b.active - a.active || a.cost - b.cost;
   for (let slots = base.slots; slots < limit; slots++) {
     const width = stage === "unlock" ? (ctx.goal === 5 ? 425 : 250) : 145;
-    const current = layers[slots].sort(compare).slice(0, width);
+    const current = [];
+    const currentMasks = new Set();
+    for (const state of layers[slots].sort(compare)) {
+      if (currentMasks.has(state.mask)) continue;
+      currentMasks.add(state.mask);
+      current.push(state);
+      if (current.length === width) break;
+    }
     const seen = [null, new Set(), new Set()];
     for (const state of current) {
       for (const hero of pool) {
@@ -1567,7 +1639,7 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
     layers[slots] = [];
   }
   const output = layers[limit].sort(compare);
-  return selectBoards(output, stage, ctx.goal, state => {
+  return selectBoards(output, stage, ctx.goal, stage === "open" ? 3 : MAX_LINEUPS, state => {
     const members = state.indices.map(index => roster[index]);
     return {
       ids: members.sort((a, b) => b.cost - a.cost || a.index - b.index).map(hero => hero.id),
@@ -1598,11 +1670,43 @@ function solve(raw) {
   return { open, unlock, end: finish(options, unlock[0]?.ids) };
 }
 
+function endCore(options) {
+  return [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])];
+}
+
 function finish(options, previous) {
   return search(options, {
     stage: "end", limit: options.ending,
     previous, guest: options.guest,
-    requiredIds: [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])],
+    requiredIds: endCore(options),
+  });
+}
+
+function rebuildLineups(options, { stage, arrivals, lock, baseline, seeds }) {
+  if (stage !== "unlock" && stage !== "end") throw Error("请选择九级解锁或琴女大成。");
+  const newIds = Object.keys(arrivals);
+  if (!newIds.length) throw Error("先选本局新到手的四费或五费。");
+  if (newIds.some(id => ![4, 5].includes(byId.get(id)?.cost)
+    || !Number.isInteger(arrivals[id]) || arrivals[id] < 1 || arrivals[id] > 4)) {
+    throw Error("来牌仅支持四费和五费，星级需为 1–4 星。");
+  }
+  const owned = [...new Set([...options.owned, ...newIds])];
+  if (akali.filter(hero => owned.includes(hero.id)).length > 1) {
+    throw Error("同一局只可解锁一种阿卡丽，请核对来牌或已有名单。");
+  }
+  const acquired = {
+    ...options, owned,
+    blocked: options.blocked.filter(id => !newIds.includes(id)),
+    arrivalStars: arrivals,
+  };
+  const required = stage === "end" ? endCore(acquired) : [];
+  if (lock) required.push(...newIds);
+  const limit = stage === "end" ? acquired.ending : 9;
+  if (required.length > limit) throw Error("必须上场的弈子超过当前人口，请减少锁定牌或切换到参与比较。");
+  return search(acquired, {
+    stage, limit, seeds: seeds.slice(0, MAX_LINEUPS),
+    previous: baseline?.ids, guest: stage === "end" ? acquired.guest : "",
+    requiredIds: required,
   });
 }
 
@@ -1647,6 +1751,10 @@ let timer;
 let suggested = [];
 let displayed = [];
 const selectedMatch = new Map();
+const arrivals = new Map();
+let rebuildTimer;
+let rebuildContext;
+let rebuilt;
 
 function el(tag, cls, value) {
   const node = document.createElement(tag);
@@ -1688,6 +1796,11 @@ function clearResult() {
 function updateSelection(ids, isSample = false) {
   picked = [...new Set(ids)].slice(0, MAX);
   sample = isSample;
+  if (!picked.length || isSample) {
+    arrivals.clear();
+    $("rebuild-search").value = "";
+    renderRebuildRoster();
+  }
   clearResult();
   renderPicks();
   renderRoster();
@@ -2017,7 +2130,10 @@ function combatPanel(stage, board) {
   const report = analyzeLineup(stage, board);
   const panel = el("section", "combat-panel");
   const heading = el("div", "combat-heading");
-  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? "5 费全二星 · " + report.fiveStarCount + " 张" : "同阶段估算"));
+  const fiveFees = board.ids.filter(id => byId.get(id).cost === 5).length;
+  const projection = fiveFees && fiveFees === report.fiveStarCount ? "5 费全二星 · " + fiveFees + " 张"
+    : "5 费二星 · " + report.fiveStarCount + " / " + fiveFees + " 张";
+  heading.append(el("h4", "", "阵容分析"), el("span", "", stage === "end" ? projection : "同阶段估算"));
   const overall = el("div", "combat-overall");
   const total = el("div");
   total.append(el("strong", "", report.overall), el("small", "", " / 100"));
@@ -2178,14 +2294,20 @@ function section(stage, level, detail, face = "") {
 }
 
 function alternatives(parent, stage, candidateList, previous = []) {
+  const extra = el("details", "alternative more-alternatives");
+  if (candidateList.length > 3) extra.append(el("summary", "", "更多备选 · " + (candidateList.length - 3) + " 套"));
   for (let index = 1; index < candidateList.length; index++) {
     const board = candidateList[index];
     const alternative = el("details", "alternative");
     const summary = el("summary", "", "备选 " + index + " · " + board.overall.toFixed(1) + " 分 · "
       + board.active + " 羁绊 · " + board.cost + " 金");
-    alternative.append(summary, lineup(stage, board, previous));
-    parent.append(alternative);
+    alternative.append(summary);
+    alternative.addEventListener("toggle", () => {
+      if (alternative.open && alternative.children.length === 1) alternative.append(lineup(stage, board, previous));
+    });
+    (index < 3 ? parent : extra).append(alternative);
   }
+  if (candidateList.length > 3) parent.append(extra);
 }
 
 function chooseUnlock(index) {
@@ -2205,6 +2327,7 @@ function renderPlan() {
   $("action-status").textContent = running ? "搜索羁绊组合中…" : result ? "阵容已生成" : picked.length
     ? (sample ? "示例 · " : "") + picked.length + " 名合奏弈子" : "先选本局弈子";
   for (const nav of document.querySelectorAll("[data-jump]")) nav.disabled = !result || running;
+  refreshRebuildContext();
   if (!result || running) {
     $("results").replaceChildren(emptyPreview.cloneNode(true));
     return;
@@ -2224,13 +2347,20 @@ function renderPlan() {
   if (unlock) {
     const switcher = el("div", "variant-list");
     switcher.id = "unlock-options";
+    const more = el("details", "variant-overflow");
+    const otherChoices = el("div", "variant-list");
+    more.open = routeChoice >= 3;
+    if (result.unlock.length > 3) {
+      more.append(el("summary", "", "更多九级方案 · " + (result.unlock.length - 3) + " 套"), otherChoices);
+    }
     result.unlock.forEach((board,index) => {
       const name = index === 0 ? "推荐" : "备选 " + index;
       const choice = btn("variant", name + " · " + board.overall.toFixed(1) + " 分", () => chooseUnlock(index));
       choice.title = board.cost + " 金 · " + board.active + " 个非单人羁绊";
       choice.setAttribute("aria-pressed", String(routeChoice === index));
-      switcher.append(choice);
+      (index < 3 ? switcher : otherChoices).append(choice);
     });
+    if (result.unlock.length > 3) switcher.append(more);
     unlockPanel.append(switcher, lineup("unlock", unlock, result.open[0]?.ids));
   } else unlockPanel.append(el("p", "no-board", "当前可用弈子不足，放宽排除条件后重算。"));
 
@@ -2241,6 +2371,150 @@ function renderPlan() {
     alternatives(finalPanel, "end", ends, unlock?.ids);
   } else finalPanel.append(el("p", "no-board", "当前可用弈子不足。"));
   $("results").replaceChildren(open, unlockPanel, finalPanel);
+}
+
+function renderRebuildRoster() {
+  const query = normalized($("rebuild-search").value);
+  const cost = Number($("rebuild-cost").value);
+  const focusId = document.activeElement?.dataset.arrival;
+  const matches = lookup.filter(({ hero }) => cost ? hero.cost === cost : hero.cost === 4 || hero.cost === 5)
+    .map(entry => ({ hero: entry.hero, score: matchScore(entry, query) }))
+    .filter(entry => entry.score > 0)
+    .sort((a,b) => b.score - a.score || a.hero.index - b.hero.index);
+  const nodes = matches.map(({ hero }) => {
+    const selected = arrivals.has(hero.id);
+    const node = btn("champion", null, () => {
+      if (selected) arrivals.delete(hero.id);
+      else arrivals.set(hero.id, resultOptions?.stars?.[hero.id] ?? 1);
+      invalidateRebuild();
+      renderRebuildRoster();
+    });
+    node.dataset.cost = hero.cost;
+    node.dataset.arrival = hero.id;
+    node.setAttribute("aria-label", "来牌 " + hero.name + "，" + hero.cost + "费");
+    node.setAttribute("aria-pressed", String(selected));
+    const frame = el("span", "champion-image");
+    frame.append(portrait(hero), el("span", "coin", hero.cost), el("span", "picked-check", "✓"));
+    node.append(frame, el("span", "champion-name", display(hero)));
+    return node;
+  });
+  $("rebuild-roster").replaceChildren(...(nodes.length ? nodes : [el("p", "empty-list", "当前费用没有匹配弈子。")]));
+  if (focusId) nodes.find(node => node.dataset.arrival === focusId)?.focus({ preventScroll: true });
+
+  $("rebuild-picks").replaceChildren(...[...arrivals].map(([id, stars]) => {
+    const hero = byId.get(id);
+    const row = el("div", "arrival-pick");
+    const star = el("select");
+    star.setAttribute("aria-label", hero.name + "实际星级");
+    optionsFor(star, [1, 2, 3, 4].map(level => [level, level + "★"]));
+    star.value = stars;
+    star.addEventListener("change", () => {
+      arrivals.set(id, Number(star.value));
+      invalidateRebuild();
+    });
+    const remove = btn("quiet", "×", () => {
+      arrivals.delete(id);
+      invalidateRebuild();
+      renderRebuildRoster();
+      $("rebuild-search").focus();
+    });
+    remove.setAttribute("aria-label", "移除来牌" + hero.name);
+    row.append(el("strong", "", display(hero)), star, remove);
+    return row;
+  }));
+}
+
+function invalidateRebuild() {
+  clearTimeout(rebuildTimer);
+  rebuilt = undefined;
+  $("rebuild-result").replaceChildren();
+  $("rebuild-run").disabled = !arrivals.size;
+  $("rebuild-message").textContent = arrivals.size ? "按来牌实际星级计算，其余沿用本局设置。" : "点选来牌并确认星级。";
+  $("rebuild-message").classList.remove("failed");
+}
+
+function refreshRebuildContext() {
+  const enabled = Boolean(result) && !running;
+  $("rebuild-empty").hidden = enabled;
+  $("rebuild-controls").hidden = !enabled;
+  if (!enabled) {
+    rebuildContext = undefined;
+    invalidateRebuild();
+    return;
+  }
+  const stage = $("rebuild-stage").value;
+  const candidates = stage === "unlock" ? result.unlock : selectedMatch.get(routeChoice) ?? result.end;
+  if (rebuildContext?.stage === stage && rebuildContext?.candidates === candidates && rebuildContext?.routeChoice === routeChoice) return;
+  rebuildContext = { stage, candidates, routeChoice };
+  const select = $("rebuild-base");
+  select.replaceChildren();
+  optionsFor(select, candidates.length ? candidates.map((board,index) =>
+    [index, "原方案 " + (index + 1) + " · " + board.overall.toFixed(1) + " 分"])
+    : [["", "暂无同阶段基准"]]);
+  if (candidates.length) select.value = stage === "unlock" ? routeChoice : 0;
+  invalidateRebuild();
+}
+
+function showRebuilt(index, focus = false) {
+  const { stage, baseline, boards, newIds } = rebuilt;
+  const panel = $("rebuild-result");
+  const selector = el("div", "rebuild-ranks");
+  selector.setAttribute("role", "group");
+  selector.setAttribute("aria-label", "重构排名");
+  for (const [rank, board] of boards.entries()) {
+    const option = btn("variant", (rank + 1) + " · " + board.overall.toFixed(1) + " 分", () => showRebuilt(rank, true));
+    option.title = board.active + " 个羁绊 · " + board.cost + " 金";
+    option.setAttribute("aria-pressed", String(rank === index));
+    selector.append(option);
+  }
+  const board = boards[index];
+  const original = baseline?.ids ?? [];
+  const entered = board.ids.filter(id => !original.includes(id));
+  const buy = entered.reduce((sum, id) => sum + (newIds.includes(id) || resultOptions.owned.includes(id) ? 0 : byId.get(id).cost), 0);
+  const kept = board.ids.filter(id => original.includes(id)).length;
+  const delta = baseline ? Number((board.overall - baseline.overall).toFixed(1)) : null;
+  const detail = el("section", "rebuild-board");
+  const heading = el("div", "rebuild-board-head");
+  const chips = el("div", "rebuild-deltas");
+  if (delta != null) {
+    chips.append(el("span", "pill " + (delta >= 0 ? "good" : "warn"), "综合分 " + (delta >= 0 ? "+" : "") + delta.toFixed(1)),
+      el("span", "rebuild-chip", "保留 " + kept + " 名"),
+      el("span", "rebuild-chip", "补卡 " + buy + " 金"));
+  }
+  heading.append(el("h3", "", "第 " + (index + 1) + " 名 · " + title[stage]), chips);
+  const newcomers = newIds.filter(id => board.ids.includes(id));
+  const note = el("p", "rebuild-note", newcomers.length ? "来牌上场 · " + namesFor(newcomers) : "这套保留原有组合，来牌留在备战席。");
+  detail.append(heading, note, lineup(stage, board, original));
+  panel.replaceChildren(selector, detail);
+  if (focus) selector.children[index].focus({ preventScroll: true });
+}
+
+function computeRebuild() {
+  if (!rebuildContext || !arrivals.size) return;
+  const { stage, candidates } = rebuildContext;
+  const baseline = candidates[Number($("rebuild-base").value)];
+  const request = {
+    stage, baseline, seeds: candidates, arrivals: Object.fromEntries(arrivals),
+    lock: $("rebuild-lock").value === "locked",
+  };
+  invalidateRebuild();
+  $("rebuild-run").disabled = true;
+  $("rebuild-message").textContent = "正在重构候选阵容…";
+  rebuildTimer = setTimeout(() => {
+    try {
+      const boards = rebuildLineups(resultOptions, request);
+      if (!boards.length) throw Error("当前锁定和排除条件下凑不满人口，请放宽条件重算。");
+      rebuilt = { stage, baseline, boards, newIds: Object.keys(request.arrivals) };
+      const warning = stage === "unlock" && boards[0].active < 9 ? " · 最高仍差 " + (9 - boards[0].active) + " 个解锁羁绊" : "";
+      $("rebuild-message").textContent = "已重构 " + boards.length + " 套方案" + warning;
+      showRebuilt(0);
+    } catch (problem) {
+      $("rebuild-message").textContent = problem.message;
+      $("rebuild-message").classList.add("failed");
+    } finally {
+      $("rebuild-run").disabled = !arrivals.size;
+    }
+  }, 30);
 }
 
 optionsFor($("emblem"), Object.entries(traits).filter(([, value]) => value[1]).map(([name]) => [name, name]));
@@ -2296,10 +2570,24 @@ for (const node of document.querySelectorAll("[data-jump]")) {
     panel?.scrollIntoView({ block: "start" });
   });
 }
+$("rebuild-stage").addEventListener("change", refreshRebuildContext);
+$("rebuild-base").addEventListener("change", invalidateRebuild);
+$("rebuild-lock").addEventListener("change", invalidateRebuild);
+$("rebuild-cost").addEventListener("change", () => {
+  $("rebuild-roster").scrollTop = 0;
+  renderRebuildRoster();
+});
+$("rebuild-search").addEventListener("input", () => {
+  $("rebuild-roster").scrollTop = 0;
+  renderRebuildRoster();
+});
+$("rebuild-run").addEventListener("click", computeRebuild);
 document.querySelector(".nav-link").addEventListener("click", () => { $("rules").open = true; });
 renderFilters();
 renderPicks();
 renderRoster();
+renderRebuildRoster();
+refreshRebuildContext();
 
 })();
 </script>

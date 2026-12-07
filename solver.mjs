@@ -12,6 +12,7 @@ const nativeTraits = heroes.map(hero => hero.traits.filter(name => traitIndex.ha
 const masks = heroes.map((_, index) => 1n << BigInt(index));
 const akali = heroes.filter(hero => hero.name.startsWith("阿卡丽（"));
 const akaliMask = akali.reduce((mask, hero) => mask | masks[hero.index], 0n);
+const MAX_LINEUPS = 10;
 
 function prepare(options, stage, guest = "") {
   const selected = new Set(options.selected);
@@ -83,13 +84,14 @@ function add(state, hero, ctx) {
   };
 }
 
-function selectBoards(ranked, stage, goal, toBoard) {
+function selectBoards(ranked, stage, goal, maxResults, toBoard) {
   let eligible = ranked;
-  if (stage === "unlock" && ranked.some(state => state.active >= 9)) {
-    eligible = ranked.filter(state => state.active >= 9);
-  }
-  if (stage === "unlock" && eligible.some(state => state.counts[collab] >= goal)) {
-    eligible = eligible.filter(state => state.counts[collab] >= goal);
+  if (stage === "unlock") {
+    const target = ranked.reduce((best, state) => Math.max(best, Math.min(state.active, 9)), 0);
+    eligible = ranked.filter(state => state.active >= target);
+    if (eligible.some(state => state.counts[collab] >= goal)) {
+      eligible = eligible.filter(state => state.counts[collab] >= goal);
+    }
   }
   const scored = [];
   const seen = new Set();
@@ -107,20 +109,18 @@ function selectBoards(ranked, stage, goal, toBoard) {
   }
   scored.sort((a,b) => b.board.overall - a.board.overall
     || b.transition - a.transition || a.state.cost - b.state.cost);
-  const chosen = [];
-  for (const choice of scored) {
-    if (chosen.some(other => choice.state.indices.filter(index => !(other.state.mask & masks[index])).length < 2)) continue;
-    chosen.push(choice);
-    if (chosen.length === 3) return chosen.map(option => option.board);
+  if (stage === "open") {
+    const distinct = [];
+    for (const choice of scored) {
+      if (distinct.some(other => choice.state.indices.filter(index => !(other.state.mask & masks[index])).length < 2)) continue;
+      distinct.push(choice);
+      if (distinct.length === maxResults) return distinct.map(option => option.board);
+    }
   }
-  for (const choice of scored) {
-    if (!chosen.includes(choice)) chosen.push(choice);
-    if (chosen.length === 3) break;
-  }
-  return scored.filter(option => chosen.includes(option)).map(option => option.board);
+  return scored.slice(0, maxResults).map(option => option.board);
 }
 
-function search(options, { stage, limit, previous = [], guest = "", requiredIds = [] }) {
+function search(options, { stage, limit, previous = [], guest = "", requiredIds = [], seeds = [] }) {
   const roster = prepare(options, stage, guest);
   const blocked = new Set(options.blocked);
   const ctx = { stage, limit, previous: new Set(previous), required: new Set(requiredIds), goal: options.unlockCollab };
@@ -141,10 +141,30 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
   for (const id of requiredIds) base = add(base, roster[byId.get(id).index], ctx);
   if (base.slots > limit) return [];
   layers[base.slots].push(base);
+  if (seeds.length) {
+    const available = new Map(pool.map(hero => [hero.id, hero]));
+    for (const lineup of seeds) {
+      let seed = base;
+      for (const id of lineup.ids) {
+        const hero = available.get(id);
+        if (!hero || seed.slots + hero.slots > limit - 1) continue;
+        if ((masks[hero.index] & akaliMask) && (seed.mask & akaliMask)) continue;
+        seed = add(seed, hero, ctx);
+      }
+      if (seed.mask !== base.mask) layers[seed.slots].push(seed);
+    }
+  }
   const compare = (a, b) => b.score - a.score || b.active - a.active || a.cost - b.cost;
   for (let slots = base.slots; slots < limit; slots++) {
     const width = stage === "unlock" ? (ctx.goal === 5 ? 425 : 250) : 145;
-    const current = layers[slots].sort(compare).slice(0, width);
+    const current = [];
+    const currentMasks = new Set();
+    for (const state of layers[slots].sort(compare)) {
+      if (currentMasks.has(state.mask)) continue;
+      currentMasks.add(state.mask);
+      current.push(state);
+      if (current.length === width) break;
+    }
     const seen = [null, new Set(), new Set()];
     for (const state of current) {
       for (const hero of pool) {
@@ -160,7 +180,7 @@ function search(options, { stage, limit, previous = [], guest = "", requiredIds 
     layers[slots] = [];
   }
   const output = layers[limit].sort(compare);
-  return selectBoards(output, stage, ctx.goal, state => {
+  return selectBoards(output, stage, ctx.goal, stage === "open" ? 3 : MAX_LINEUPS, state => {
     const members = state.indices.map(index => roster[index]);
     return {
       ids: members.sort((a, b) => b.cost - a.cost || a.index - b.index).map(hero => hero.id),
@@ -191,10 +211,42 @@ export function solve(raw) {
   return { open, unlock, end: finish(options, unlock[0]?.ids) };
 }
 
+function endCore(options) {
+  return [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])];
+}
+
 export function finish(options, previous) {
   return search(options, {
     stage: "end", limit: options.ending,
     previous, guest: options.guest,
-    requiredIds: [SONA, SMEECH, ...(options.owned.includes(RAKAN) && !options.blocked.includes(RAKAN) ? [RAKAN] : [])],
+    requiredIds: endCore(options),
+  });
+}
+
+export function rebuildLineups(options, { stage, arrivals, lock, baseline, seeds }) {
+  if (stage !== "unlock" && stage !== "end") throw Error("请选择九级解锁或琴女大成。");
+  const newIds = Object.keys(arrivals);
+  if (!newIds.length) throw Error("先选本局新到手的四费或五费。");
+  if (newIds.some(id => ![4, 5].includes(byId.get(id)?.cost)
+    || !Number.isInteger(arrivals[id]) || arrivals[id] < 1 || arrivals[id] > 4)) {
+    throw Error("来牌仅支持四费和五费，星级需为 1–4 星。");
+  }
+  const owned = [...new Set([...options.owned, ...newIds])];
+  if (akali.filter(hero => owned.includes(hero.id)).length > 1) {
+    throw Error("同一局只可解锁一种阿卡丽，请核对来牌或已有名单。");
+  }
+  const acquired = {
+    ...options, owned,
+    blocked: options.blocked.filter(id => !newIds.includes(id)),
+    arrivalStars: arrivals,
+  };
+  const required = stage === "end" ? endCore(acquired) : [];
+  if (lock) required.push(...newIds);
+  const limit = stage === "end" ? acquired.ending : 9;
+  if (required.length > limit) throw Error("必须上场的弈子超过当前人口，请减少锁定牌或切换到参与比较。");
+  return search(acquired, {
+    stage, limit, seeds: seeds.slice(0, MAX_LINEUPS),
+    previous: baseline?.ids, guest: stage === "end" ? acquired.guest : "",
+    requiredIds: required,
   });
 }
